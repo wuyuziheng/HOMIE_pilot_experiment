@@ -72,7 +72,8 @@
 
 \title{\vspace{-0.6em}\bfseries\color{inkblue} From Curriculum Design to Cooperative Multi-Agent Control:\\
 \large Upper--Lower Body Coupling, Training Strategies, and Skill Retention in Humanoid Loco-Manipulation}
-\author{\sffamily Reinforcement Learning Course Final Project}
+\author{\sffamily Juntao Wang \quad Haoming Song \quad Yuziheng Wu\\
+\small Reinforcement Learning Course Final Project}
 \date{\sffamily December 5, 2026}
 
 \begin{document}
@@ -583,6 +584,41 @@ Combining Part I and Part II exposes three distinct failure mechanisms when desi
   \item \textbf{Stop at constraint qualification and separate aesthetic fine-tuning:} Freeze and deploy weights once Stage-2 physical constraints are satisfied rather than applying large late-stage reward-weight ramps that induce objective drift.
 \end{enumerate}
 \end{takeawaybox}
+
+\FloatBarrier
+
+\section{Artifact Availability and Member Contributions}
+
+\subsection{Code and Supporting Materials}
+All code, retained experiment records, report sources, and final figures are archived in the public
+\href{https://github.com/wuyuziheng/HOMIE_pilot_experiment}{HOMIE pilot experiment repository}.
+The repository is organized to mirror the two-part narrative of this report:
+\begin{itemize}
+  \item \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Part_1}{\textbf{Part 1: curriculum-learning code and evidence}} contains the HOMIE baseline, upper-only and joint curriculum implementations, archived experiment records, evaluation adapters, figure inputs, integrity manifests, and a result-to-artifact index in \texttt{RESULTS.md}.
+  \item \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Part_2}{\textbf{Part 2: multi-agent code and evidence}} contains the canonical Study 2A action-curriculum implementation, the latest Study 2B persistent-coverage implementation, B/D/F launch and evaluation tools, fixed-development and independent-test records, curriculum decisions, and result indices.
+  \item \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Report}{\textbf{Report source and supporting figures}} contains this PDF, its \LaTeX{} source, bibliography, and every figure used in the final report.
+\end{itemize}
+Large policy checkpoints, raw replay arrays, and videos are intentionally excluded from the repository; the retained CSV, JSON, JSONL, log, and figure files are sufficient to audit the reported tables and learning curves. Upstream HOMIE code remains credited to the original authors and is identified separately from the course-project modifications in the archived READMEs.
+
+\subsection{Member Contributions}
+Table~\ref{tab:member-contributions} summarizes the completed work represented by the submitted artifacts. Baseline reproduction and evaluator validation were shared responsibilities; the rows identify each member's primary implementation, experiment, analysis, and integration roles.
+
+\begin{table}[htbp]
+\centering
+\caption{Team member contributions to the final project.}
+\label{tab:member-contributions}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}X>{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+Member & Completed contribution & Principal supporting material \\
+\midrule
+\textbf{Juntao Wang} & Co-developed HOMIE baseline reproduction and evaluator setup; implemented and tested Learning Progress (\textsf{LP}) sampling in Part I; designed, ran, and organized Study 2A's seven-stage B/D/F action curriculum, unified independent tests, long-horizon retention checks, and forgetting diagnostics. & \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Part_1}{Part 1 curriculum artifacts}; \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Part_2}{Study 2A code and evidence}. \\
+\textbf{Haoming Song} & Co-developed HOMIE baseline reproduction and evaluator setup; implemented and tested Absolute Learning Progress (\textsf{ALP}) sampling; contributed to the Part I upper-only and joint curriculum comparisons, metric interpretation, and review of curriculum-learning results. & \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Part_1}{Part 1 code, archived runs, and result index}. \\
+\textbf{Yuziheng Wu} & Co-developed HOMIE baseline reproduction and evaluator setup; implemented and tested Failure-based sampling; designed, implemented, and ran Study 2B's persistent full-task coverage and three-stage B/D/F experiments; performed checkpoint, independent-test, and video diagnostics; integrated the cross-part analysis, figures, final report, and reproducibility package. & \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Part_2}{Study 2B code and evidence}; \href{https://github.com/wuyuziheng/HOMIE_pilot_experiment/tree/main/Report}{final report artifacts}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \FloatBarrier
 
