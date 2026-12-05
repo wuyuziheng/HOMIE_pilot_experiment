@@ -1,0 +1,8 @@
+# Assistant-selected compatibility candidate, not an upstream lock file.
+# Python 3.8, x86_64 Linux; validate on the allocated GPU before training.
+torch==2.1.0
+torchvision==0.16.0
+numpy==1.21.6
+wandb==0.16.6
+onnxruntime==1.16.3
+protobuf==3.20.3

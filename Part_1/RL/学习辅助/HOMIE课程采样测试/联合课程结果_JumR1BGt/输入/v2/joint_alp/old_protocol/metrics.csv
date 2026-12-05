@@ -1,0 +1,6 @@
+metric,unit,single_checkpoint_mean
+linear_velocity_error,m/s,0.1845648385974062
+yaw_rate_error,rad/s,0.36159283154076727
+height_error,m,0.0295368242654174
+actor_symmetry_loss,1,0.006072654370345639
+living_time,s,19.99727955302596

@@ -1,0 +1,107 @@
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 0
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 161, in run
+    wait_checkpoint(point)
+  File "experiments/three_stage_worker.py", line 156, in wait_checkpoint
+    raise RuntimeError(f'Trainer exited before checkpoint {point}')
+RuntimeError: Trainer exited before checkpoint 80
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 141, in run
+    raise RuntimeError('Only model_000000.pt exists; inspect initialization before requeueing')
+RuntimeError: Only model_000000.pt exists; inspect initialization before requeueing
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage
+Traceback (most recent call last):
+  File "experiments/three_stage_worker.py", line 200, in <module>
+    main()
+  File "experiments/three_stage_worker.py", line 196, in main
+    Worker(opt).run()
+  File "experiments/three_stage_worker.py", line 141, in run
+    raise RuntimeError('Only model_000000.pt exists; inspect initialization before requeueing')
+RuntimeError: Only model_000000.pt exists; inspect initialization before requeueing
+method=B seed=1621 gpu=0 run_root=/data/260010257/3stage_curriculum/runs/three_stage

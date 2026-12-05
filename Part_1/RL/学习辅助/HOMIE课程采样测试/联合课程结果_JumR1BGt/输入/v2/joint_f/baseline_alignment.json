@@ -1,0 +1,82 @@
+{
+  "reference_run": "train_s1_20261124_070618.Xty1Ik",
+  "method": "joint_f",
+  "train_seed": 1,
+  "sampler": "joint_f",
+  "config_differences": [],
+  "core_sources": {
+    "legged_gym/legged_gym/envs/base/base_task.py": {
+      "actual": "7f5f892d7e44a6ba0a3aa6785e332cc9cd3ad8e32b17aeb08ecdf9ad5666d83d",
+      "archived": "b5754acff050acfcb55d34f52e87d3b837d4728dfc549896200f50e30951b700",
+      "matching_text": false,
+      "accepted_headless_camera_patch": true
+    },
+    "legged_gym/legged_gym/envs/g1/g1_29dof_config.py": {
+      "actual": "6ed9fd972c6babac231d541d07b21ca819a699f623c6c6056af2811f922fecca",
+      "archived": "6ed9fd972c6babac231d541d07b21ca819a699f623c6c6056af2811f922fecca",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "legged_gym/legged_gym/envs/base/legged_robot_config.py": {
+      "actual": "7f4706643396039d2c3e2fca7853e591338d379738f1a50d4e8c5bb5b3ff50b7",
+      "archived": "7f4706643396039d2c3e2fca7853e591338d379738f1a50d4e8c5bb5b3ff50b7",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "legged_gym/legged_gym/envs/base/legged_robot.py": {
+      "actual": "b1675f9f794834c4e4c059d1540bc7f74ad3cb69eadf3ad294c184157fdf8071",
+      "archived": "b1675f9f794834c4e4c059d1540bc7f74ad3cb69eadf3ad294c184157fdf8071",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "legged_gym/legged_gym/utils/helpers.py": {
+      "actual": "dc949d603fb54342fbcf78890a2eee806f8a5582f90e7219ccc4234a3f80133d",
+      "archived": "dc949d603fb54342fbcf78890a2eee806f8a5582f90e7219ccc4234a3f80133d",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "legged_gym/legged_gym/utils/task_registry.py": {
+      "actual": "649bc34c031650f87064511a2d3f1db872ac7f07e4c147868071a488d705232f",
+      "archived": "649bc34c031650f87064511a2d3f1db872ac7f07e4c147868071a488d705232f",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "legged_gym/resources/robots/g1_description/g1.urdf": {
+      "actual": "449b618e3c0e640d600e73e6cc9072d06b62a8c56c393bbb83aa46b32a9e2153",
+      "archived": "449b618e3c0e640d600e73e6cc9072d06b62a8c56c393bbb83aa46b32a9e2153",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "rsl_rl/rsl_rl/runners/him_on_policy_runner.py": {
+      "actual": "713d70bd7ecce1b9aab3735f6b17a02c07a50c6c05d90ed1fa770d0e02ab533d",
+      "archived": "713d70bd7ecce1b9aab3735f6b17a02c07a50c6c05d90ed1fa770d0e02ab533d",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "rsl_rl/rsl_rl/algorithms/him_ppo.py": {
+      "actual": "3072ccbdd641f26b2b36129579aa6f9607067b6ff6b144a39f9d05afac66cfc2",
+      "archived": "3072ccbdd641f26b2b36129579aa6f9607067b6ff6b144a39f9d05afac66cfc2",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "rsl_rl/rsl_rl/modules/him_actor_critic.py": {
+      "actual": "0b129d6f5fc1541b4d0e100a472224555a139b305acc118cf35274c5e815e3b6",
+      "archived": "0b129d6f5fc1541b4d0e100a472224555a139b305acc118cf35274c5e815e3b6",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "rsl_rl/rsl_rl/modules/him_estimator.py": {
+      "actual": "d8a989f44e9e48f0744e1595740015f75ad01227d247b447e3050a624b0a52f6",
+      "archived": "d8a989f44e9e48f0744e1595740015f75ad01227d247b447e3050a624b0a52f6",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    },
+    "rsl_rl/rsl_rl/storage/him_rollout_storage.py": {
+      "actual": "11ae530326be8e25d00b1b64813072ab0f0406a1990567b02b018e49b2879085",
+      "archived": "11ae530326be8e25d00b1b64813072ab0f0406a1990567b02b018e49b2879085",
+      "matching_text": true,
+      "accepted_headless_camera_patch": false
+    }
+  },
+  "passed": true
+}

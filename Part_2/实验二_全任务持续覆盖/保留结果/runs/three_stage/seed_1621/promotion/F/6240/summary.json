@@ -1,0 +1,203 @@
+{
+  "contact_mode": "record_only",
+  "hand_tray_tolerance_mm": 1.0,
+  "severe_hand_tray_tolerance_mm": 5.0,
+  "groups": {
+    "straight": {
+      "n": 16,
+      "success": 0,
+      "clean_success": 0,
+      "contact_violation": 0,
+      "fall": 0,
+      "drop": 16,
+      "gait_pass": 0,
+      "left_hand_tray": 0,
+      "right_hand_tray": 0,
+      "left_hand_ball": 0,
+      "right_hand_ball": 0,
+      "weld_max_mm": [
+        0.008725308362045325,
+        0.010430754173285095,
+        0.01390463376083062
+      ],
+      "weld_angle_max_deg": [
+        0.006013762904331088,
+        0.00817945972084999,
+        0.010211258195340633
+      ],
+      "ball_rmse": [
+        0.08788004145026207,
+        0.09591879323124886,
+        0.11753341183066368
+      ],
+      "planar_rmse": [
+        0.08698101638957567,
+        0.1351185712027811,
+        0.16164173077741129
+      ]
+    },
+    "reverse_turn": {
+      "n": 16,
+      "success": 0,
+      "clean_success": 0,
+      "contact_violation": 0,
+      "fall": 0,
+      "drop": 16,
+      "left_hand_tray": 0,
+      "right_hand_tray": 0,
+      "left_hand_ball": 0,
+      "right_hand_ball": 0,
+      "weld_max_mm": [
+        0.008852194241626421,
+        0.010248857961414615,
+        0.012690828953054734
+      ],
+      "weld_angle_max_deg": [
+        0.00643278774805367,
+        0.009226292371749878,
+        0.014064793474972248
+      ],
+      "ball_rmse": [
+        0.08754927292466164,
+        0.09196430817246437,
+        0.11485008150339127
+      ],
+      "planar_rmse": [
+        0.08787320319869502,
+        0.14608167168012154,
+        0.18202222894447073
+      ]
+    },
+    "stop_restart": {
+      "n": 16,
+      "success": 0,
+      "clean_success": 0,
+      "contact_violation": 0,
+      "fall": 0,
+      "drop": 16,
+      "left_hand_tray": 0,
+      "right_hand_tray": 0,
+      "left_hand_ball": 0,
+      "right_hand_ball": 0,
+      "weld_max_mm": [
+        0.00900068880582694,
+        0.01030819294101093,
+        0.013026723991060862
+      ],
+      "weld_angle_max_deg": [
+        0.005647404817864299,
+        0.007787330774590373,
+        0.009566892869770527
+      ],
+      "ball_rmse": [
+        0.08868125081062317,
+        0.09293755143880844,
+        0.11749754846096039
+      ],
+      "planar_rmse": [
+        0.08310600576097135,
+        0.11808390410867077,
+        0.17736034154327013
+      ]
+    },
+    "turn_stop_restart": {
+      "n": 16,
+      "success": 0,
+      "clean_success": 0,
+      "contact_violation": 0,
+      "fall": 0,
+      "drop": 16,
+      "left_hand_tray": 0,
+      "right_hand_tray": 0,
+      "left_hand_ball": 0,
+      "right_hand_ball": 0,
+      "weld_max_mm": [
+        0.009347769719170174,
+        0.010452530659676995,
+        0.01294906678594998
+      ],
+      "weld_angle_max_deg": [
+        0.005906969774514437,
+        0.008003659080713987,
+        0.013541874941438437
+      ],
+      "ball_rmse": [
+        0.08740779384970665,
+        0.09220707416534424,
+        0.11400169879198074
+      ],
+      "planar_rmse": [
+        0.07186573771626685,
+        0.14369644485761918,
+        0.16644551897987614
+      ]
+    },
+    "pivot_stop_restart": {
+      "n": 16,
+      "success": 0,
+      "clean_success": 0,
+      "contact_violation": 0,
+      "fall": 0,
+      "drop": 16,
+      "left_hand_tray": 0,
+      "right_hand_tray": 0,
+      "left_hand_ball": 0,
+      "right_hand_ball": 0,
+      "weld_max_mm": [
+        0.009165837127511622,
+        0.01098918210118427,
+        0.013132550066075055
+      ],
+      "weld_angle_max_deg": [
+        0.006540972040966153,
+        0.0102355913259089,
+        0.016299613285809755
+      ],
+      "ball_rmse": [
+        0.08579627797007561,
+        0.09110550209879875,
+        0.10605692118406296
+      ],
+      "planar_rmse": [
+        0.07403846212480711,
+        0.09959421690474751,
+        0.18511706630476138
+      ]
+    },
+    "gentle_turn": {
+      "n": 16,
+      "success": 0,
+      "clean_success": 0,
+      "contact_violation": 0,
+      "fall": 0,
+      "drop": 16,
+      "left_hand_tray": 0,
+      "right_hand_tray": 0,
+      "left_hand_ball": 0,
+      "right_hand_ball": 0,
+      "weld_max_mm": [
+        0.010137642675545067,
+        0.011517888651724206,
+        0.012889577647001715
+      ],
+      "weld_angle_max_deg": [
+        0.005812374874949455,
+        0.007621000055223703,
+        0.010393714066594839
+      ],
+      "ball_rmse": [
+        0.08619745820760727,
+        0.09649493545293808,
+        0.1191665343940258
+      ],
+      "planar_rmse": [
+        0.08568859918235804,
+        0.13429617708705677,
+        0.1639266047255637
+      ]
+    }
+  },
+  "model": "/data/260010257/3stage_curriculum/runs/three_stage/seed_1621/F/model_006240.pt",
+  "sha256": "a6361fafebd0c5aa9a40331f57504824b4b6cd0be45c580a86beec801287c901",
+  "seed": 703648
+}

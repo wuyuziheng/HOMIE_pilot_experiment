@@ -1,0 +1,50 @@
+{
+  "method": "D",
+  "maneuver": true,
+  "initial": null,
+  "initial_hash": null,
+  "initialization": "random",
+  "actor_seed": 1621,
+  "optimizer": "Adam",
+  "horizon": 32,
+  "epochs": 4,
+  "dt": 0.019999999552965164,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "seed": 1621,
+  "num_envs": 96,
+  "max_iterations": 240,
+  "pivot": true,
+  "lr": 0.00025,
+  "physics_device": "cpu",
+  "policy_device": "cuda:0",
+  "planned_total_budget": 54720,
+  "command_curriculum": true,
+  "three_stage_curriculum": true,
+  "natural_gait": true,
+  "cadence": 3.2,
+  "gait_weight": 1.1,
+  "explore_legs": 0.0,
+  "actor_critic_dims": [
+    [
+      124,
+      124
+    ],
+    [
+      144,
+      144
+    ]
+  ],
+  "params": [
+    108617,
+    116191
+  ],
+  "paired_training": true,
+  "bimanual": true,
+  "alternating": true,
+  "split_braking": false,
+  "stride_feedback": true,
+  "physics": "cpu",
+  "gpu": null,
+  "minibatch": 512
+}

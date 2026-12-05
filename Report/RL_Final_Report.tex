@@ -1,0 +1,614 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=21mm,top=21mm,bottom=22mm,headheight=22pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=inkblue,citecolor=tealaccent,urlcolor=inkblue]{hyperref}
+
+% Palette
+\definecolor{inkblue}{HTML}{1B3B52}
+\definecolor{tealaccent}{HTML}{147A7A}
+\definecolor{warmamber}{HTML}{C86A28}
+\definecolor{softbg}{HTML}{F1F6F8}
+\definecolor{warnbg}{HTML}{FDF5EC}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+% Running headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{inkblue} RL COURSE FINAL REPORT}
+\fancyhead[R]{\footnotesize\sffamily\color{inkblue} HUMANOID LOCO-MANIPULATION: CURRICULUM \& MULTI-AGENT CONTROL}
+\fancyfoot[C]{\small\color{inkblue}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+% Typography and spacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em plus 0.08em minus 0.06em}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.6em,itemsep=0.22em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.22em,topsep=0.25em}
+
+% Custom callout boxes
+\newtcolorbox{takeawaybox}[1][Key Takeaway]{
+  enhanced,
+  colback=softbg,
+  colframe=tealaccent,
+  boxrule=0pt,
+  leftrule=3pt,
+  arc=2pt,
+  top=7pt,bottom=7pt,left=10pt,right=10pt,
+  fonttitle=\bfseries\sffamily\color{inkblue},
+  title={#1},
+  attach boxed title to top left={yshift=-2pt},
+  boxed title style={empty,boxrule=0pt,top=4pt,bottom=0pt,left=0pt}
+}
+
+\newtcolorbox{bridgebox}[1][Conceptual Bridge]{
+  enhanced,
+  breakable,
+  colback=warnbg,
+  colframe=warmamber,
+  boxrule=0pt,
+  leftrule=3pt,
+  arc=2pt,
+  top=7pt,bottom=7pt,left=10pt,right=10pt,
+  fonttitle=\bfseries\sffamily\color{warmamber!85!black},
+  title={#1},
+  attach boxed title to top left={yshift=-2pt},
+  boxed title style={empty,boxrule=0pt,top=4pt,bottom=0pt,left=0pt}
+}
+
+\title{\vspace{-0.6em}\bfseries\color{inkblue} From Curriculum Design to Cooperative Multi-Agent Control:\\
+\large Upper--Lower Body Coupling, Training Strategies, and Skill Retention in Humanoid Loco-Manipulation}
+\author{\sffamily Reinforcement Learning Course Final Project}
+\date{\sffamily December 5, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent Whole-body humanoid loco-manipulation couples agile lower-body locomotion with sensitive upper-body manipulation, creating non-stationary dynamics and conflicting reward gradients during reinforcement learning (RL). This report presents a two-phase investigation on the Unitree G1 humanoid built upon the HOMIE framework. \textbf{Part I} evaluates how automatic curricula shape G1 locomotion under exogenous upper-body disturbances across nine training runs (409.6M transitions each), comparing native HOMIE, uniform sampling, Learning Progress (\textsf{LP}), Absolute Learning Progress (\textsf{ALP}), and Failure-based sampling (\textsf{Fail}) over five upper-body levels (Study 1A) and 25 joint upper$\times$lower task cells (Study 1B). Upper-only \textsf{LP} improves fixed-bank tracking ($\bar{S}=0.7448$ vs.\ $0.6993$ for native HOMIE) and reduces endpoint height error ($1.53$ vs.\ $3.17$\,cm), while diagnostic probes reveal that instability is governed by bidirectional upper--lower coupling: pre-switch leg torque utilization outperforms upper-command descriptors in predicting 1-s failures (Brier score $0.11564$ vs.\ $0.14382$), and broadening upper motions incurs larger tracking penalties on deep squats ($+1.06$\,cm extra, 95\% CI $[0.31,2.03]$) and fast walks. Recognizing that upper and lower limbs act as coupled decision-makers, \textbf{Part II} reformulates active ball-on-tray loco-manipulation across six maneuvers as a cooperative multi-agent game, comparing monolithic whole-body PPO (\textbf{B}) against upper/lower IPPO (\textbf{D}) and MAPPO (\textbf{F}). Under a seven-stage action curriculum (Study 2A), \textbf{F} acquires early turning fastest ($140/288$ at iteration $10{,}560$ vs.\ $91/288$ for \textbf{D} and $61/288$ for \textbf{B}), but later distribution shifts trigger skill forgetting and first-step contact data starvation ($0/288$ for \textbf{B} and \textbf{F} at $40{,}320$; $66/288$ for \textbf{D}). Conversely, persistent full-task coverage (Study 2B) enables both dual-agent systems \textbf{D} and \textbf{F} to reach $285/288$ ($98.96\%$) while \textbf{B} remains at $0/288$, before a mandatory $100\%$ gait-weight ramp destabilizes both policies ($63/288$ and $48/288$). Together, these results unify curriculum feedback, multi-agent credit assignment, and dual sources of catastrophic forgetting into actionable design principles for humanoid RL.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Humanoid Robot; Loco-Manipulation; Curriculum Learning; Multi-Agent Reinforcement Learning; IPPO; MAPPO; Catastrophic Forgetting; Unitree G1
+
+\section{Introduction and Project Narrative}
+
+\subsection{Humanoid Loco-Manipulation on Unitree G1 and HOMIE}
+Controlling a full-sized humanoid robot to simultaneously walk, turn, brake, and manipulate objects with its hands requires tight coordination across high-dimensional joint spaces. In the HOMIE architecture~\cite{ben2025homie,openhomie2025} on the Unitree G1 humanoid, a learned locomotion actor outputs position targets for $12$ leg joints while the waist and $14$ arm joints ($15$ upper-body joints in total) execute manipulation motions. Even when upper-body motions are treated purely as exogenous commands, moving the torso and arms alters the robot's center of mass, angular momentum, and ground-reaction forces that the legs must stabilize while tracking body-frame velocity $(v_x^*, v_y^*)$, yaw rate $\omega^*$, and base height $h^*$. When the upper body must instead actively manipulate a payload---such as carrying an unrestrained ball on a flat tray---the interaction becomes overtly bidirectional: aggressive leg acceleration or turning improves command tracking but risks tilting the tray or dropping the ball, whereas overly rigid upper-body stabilization can inhibit turning, braking, and balance recovery.
+
+\subsection{Project Evolution: Why Curriculum Analysis Led to Multi-Agent Modeling}
+This final project evolved through two tightly linked experimental phases whose logical connection forms the backbone of this report (Figure~\ref{fig:narrative-pipeline}):
+
+\begin{enumerate}
+  \item \textbf{Initial motivation (Part I):} Our investigation began by asking whether automatic curriculum teachers---Learning Progress (\textsf{LP})~\cite{li2026lp}, Absolute Learning Progress (\textsf{ALP})~\cite{portelas2020alp}, and Failure-based sampling (\textsf{Fail})~\cite{liao2025beyondmimic}---could improve upon HOMIE's native progressive upper-body disturbance schedule. We evaluated both upper-body-only curricula (Study 1A) and joint upper$\times$lower task-cell curricula (Study 1B) under matched PPO budgets.
+  \item \textbf{Diagnostic insight (The Coupling Bridge):} Probing the trained Part I policies revealed two critical physical facts. First, failure after an abrupt upper-target switch is predicted far more strongly by the lower body's \emph{pre-switch leg torque utilization} than by upper-body jump geometry alone. Second, widening upper-body motion amplitudes degrades tracking unequally across lower-body tasks, affecting deep squats and fast walks substantially more than shallow squats and slow walks. Furthermore, failure-driven curricula become blind to persistent tracking errors (such as a $26.02$\,cm deep-squat height bias) once episodes stop terminating early.
+  \item \textbf{Conceptual leap (Part II):} Because upper-body motion and lower-body balance engage in an ongoing physical game, treating the upper body merely as an exogenous random disturbance neglects cooperative coordination. When we move to an active loco-manipulation task---carrying a $45$\,g ball on a $36 \times 28$\,cm tray through six dynamic locomotion maneuvers---the $12$-DoF lower body and $15$-DoF upper body can be modeled explicitly as \emph{two cooperating RL agents}.
+  \item \textbf{Training-strategy validation (Studies 2A \& 2B):} Comparing monolithic whole-body PPO (\textbf{B}) against dual-agent IPPO (\textbf{D}) and CTDE MAPPO (\textbf{F}) over $40{,}000$--$65{,}000$ training iterations under both a seven-stage action curriculum (Study 2A) and persistent full-task coverage (Study 2B) confirms that dual-agent decomposition dramatically elevates the achievable capability ceiling ($285/288$ vs.\ $0/288$), while disentangling two distinct mechanisms of catastrophic forgetting: \emph{task-distribution drift} and \emph{objective-weight drift}.
+\end{enumerate}
+
+\subsection{Research Questions}
+Across both phases, our report systematically addresses four research questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Curriculum Feedback in HOMIE):} How do \textsf{LP}, \textsf{ALP}, and \textsf{Fail} reshape training command distributions and alter the trade-off between cumulative tracking score, terminal tracking accuracy, and early termination?
+  \item \textbf{RQ2 (Upper--Lower Physical Coupling):} How strongly does lower-body state and command context modulate sensitivity to upper-body motion, and why does that coupling motivate joint or multi-agent control?
+  \item \textbf{RQ3 (Monolithic vs.\ Dual-Agent Control):} In coupled ball-on-tray loco-manipulation, does decomposing the $27$-DoF policy into $12$-DoF lower and $15$-DoF upper agents (\textbf{D} and \textbf{F}) outperform a single whole-body policy (\textbf{B})?
+  \item \textbf{RQ4 (Acquisition vs.\ Retention):} How do staged action curricula and persistent full-task coverage govern the balance between early sample efficiency, skill retention, data starvation, and reward-reweighting collapse?
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.85cm and 0.65cm,
+  box/.style={
+    draw=inkblue, thick, rounded corners=4pt,
+    fill=softbg, align=left,
+    text width=4.45cm, inner sep=7pt,
+    font=\footnotesize
+  },
+  bridge/.style={
+    draw=warmamber, thick, rounded corners=4pt,
+    fill=warnbg, align=left,
+    text width=4.35cm, inner sep=7pt,
+    font=\footnotesize
+  },
+  titletag/.style={
+    fill=inkblue, text=white, font=\scriptsize\bfseries\sffamily,
+    rounded corners=2pt, inner xsep=5pt, inner ysep=2pt
+  },
+  bridgetag/.style={
+    fill=warmamber, text=white, font=\scriptsize\bfseries\sffamily,
+    rounded corners=2pt, inner xsep=5pt, inner ysep=2pt
+  },
+  arr/.style={-{Stealth[length=6pt,width=4.5pt]}, very thick, color=inkblue}
+]
+  \node[box] (p1) {
+    \vspace{4pt}
+    \textbf{Setup:} 12-DoF learned legs + 15-DoF exogenous upper generator.\\[2pt]
+    \textbf{Studies 1A \& 1B:} Native HOMIE, Uniform, \textsf{LP}, \textsf{ALP}, \textsf{Fail} over 5 upper levels and 25 joint cells (409.6M transitions).\\[2pt]
+    \textbf{Result:} Upper \textsf{LP} cuts height error to $1.53$\,cm; failure feedback misses zero-fall $26.02$\,cm squat bias.
+  };
+  \node[titletag, anchor=west] at ([xshift=6pt,yshift=0pt]p1.north west) {PART I: EXOGENOUS CURRICULA};
+
+  \node[bridge, right=of p1] (br) {
+    \vspace{4pt}
+    \textbf{Physical Evidence:}\\[2pt]
+    $\bullet$ Pre-switch leg torque load predicts 1-s falls (Brier $0.11564$ vs.\ $0.14382$).\\[2pt]
+    $\bullet$ Deep squats suffer $+1.06$\,cm more error when $\rho: 0\to 1$.\\[2pt]
+    \textbf{Paradigm Shift:} Model upper \& lower bodies as \emph{two cooperating agents} in a shared physical game.
+  };
+  \node[bridgetag, anchor=west] at ([xshift=6pt,yshift=0pt]br.north west) {DIAGNOSTIC BRIDGE};
+
+  \node[box, right=of br] (p2) {
+    \vspace{4pt}
+    \textbf{Setup:} Ball-on-tray (6 maneuvers). Monolithic \textbf{B} (27-D) vs.\ Dual \textbf{D} (IPPO) \& \textbf{F} (MAPPO).\\[2pt]
+    \textbf{Study 2A (Action Curr.):} Fast at 10.5k (\textbf{F}: $140/288$), but late forgetting \& 0.06\,s contact starvation.\\[2pt]
+    \textbf{Study 2B (Persistent Cov.):} \textbf{D}/\textbf{F} hit $285/288$ ($98.96\%$) vs.\ \textbf{B} $0/288$; Stage-3 gait ramp causes drift collapse.
+  };
+  \node[titletag, anchor=west] at ([xshift=6pt,yshift=0pt]p2.north west) {PART II: MULTI-AGENT CONTROL};
+
+  \draw[arr] (p1.east) -- (br.west);
+  \draw[arr] (br.east) -- (p2.west);
+\end{tikzpicture}
+\caption{Project evolution and storyline logic connecting Part I (exogenous upper-body curricula on HOMIE) through the physical coupling diagnostics to Part II (cooperative two-agent control for active ball-on-tray loco-manipulation).}
+\label{fig:narrative-pipeline}
+\end{figure}
+
+Table~\ref{tab:overview} summarizes the experimental scope and establishes explicit symbol conventions across both phases. In particular, to prevent ambiguity across the two datasets, Part I's failure-based curriculum rule is denoted \textsf{Fail} (matching Part I figures), whereas \textbf{B}, \textbf{D}, and \textbf{F} denote Part II's three policy architectures; similarly, $\rho\in[0,1]$ denotes Part I's upper-body disturbance level, while $d_{\mathrm{ball}}$ denotes planar ball-to-tray-center distance in Part II.
+
+\begin{table}[htbp]
+\centering
+\caption{Unified experimental overview and notation conventions across Part I and Part II.}
+\label{tab:overview}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}p{2.25cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Dimension & \textbf{Part I: Studies 1A \& 1B} (Exogenous Curricula) & \textbf{Part II: Studies 2A \& 2B} (Multi-Agent Loco-Manipulation) \\
+\midrule
+Platform \& DoFs & Unitree G1 (level ground); learned 12-DoF legs + procedural 15-DoF waist/arms generator & Unitree G1 carrying $36\times 28$\,cm tray with $45$\,g ball ($r=2.5$\,cm); active 27-DoF control \\
+Task Objective & Track $(v_x^*, v_y^*, \omega^*, h^*)$ across stand, squat, and walk commands under upper disturbances & Complete 6 dynamic ball-on-tray maneuvers (12-s episodes) without falls, drops, or hand--tray collisions \\
+Compared Methods & 9 policies: HOMIE; Study 1A (Uniform, \textsf{LP}, \textsf{ALP}, \textsf{Fail} over 5 $\rho$ levels); Study 1B (Fixed, \textsf{LP}, \textsf{ALP}, \textsf{Fail} over 25 cells) & 3 policies: \textbf{B} (Whole-Body PPO, 27-D), \textbf{D} (Upper/Lower IPPO, 12-D + 15-D), \textbf{F} (Upper/Lower MAPPO, CTDE) \\
+Training Regimes & Study 1A: adaptive $\rho$ distribution; Study 1B: adaptive 25-cell lower$\times$upper distribution & Study 2A: 7-stage easy-to-hard action curriculum; Study 2B: persistent 9-template coverage + constraint/gait schedule \\
+Training Budget & 2,000 PPO updates $\times$ 4,096 envs $\times$ 50 steps = 409.6M transitions per run (seed 1) & 96 envs $\times$ 32 steps = 3,072 steps/iter; long runs spanning 40,320--64,800 iterations \\
+Evaluation Protocol & 81-node common bank ($\rho=1$, 32 envs) every 25 updates ($\bar{S}$); 1,000-env endpoint test (seed 42); diagnostic probes & Fixed dev set ($6\times 16=96$ episodes every 240 iters); unified independent test ($6\times 48=288$ episodes) \\
+Key Symbols & $\rho\in\{0,0.25,0.5,0.75,1\}$: upper level; \textsf{Fail}: failure-based curriculum rule & \textbf{B}, \textbf{D}, \textbf{F}: policy architectures; $d_{\mathrm{ball}}$: planar ball-to-tray-center distance \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Algorithmic Foundations}
+
+\subsection{PPO and Cooperative Multi-Agent Policy Optimization (\textbf{B}, \textbf{D}, \textbf{F})}
+All policies across both phases are trained with Proximal Policy Optimization (PPO)~\cite{schulman2017ppo}, Generalized Advantage Estimation (GAE), and diagonal Gaussian action distributions. Let $\pi_\theta(a_t\mid o_t)$ denote the stochastic policy and $\varrho_t = \pi_\theta(a_t\mid o_t)/\pi_{\theta_{\mathrm{old}}}(a_t\mid o_t)$ denote the probability ratio. With clipping interval $[0.8, 1.2]$ ($\epsilon = 0.2$), value-function target $\hat{R}_t$, advantage estimate $\hat{A}_t$, and policy entropy $\mathcal{H}(\pi_\theta)$, the clipped PPO minimization objective is
+\begin{equation}
+  \mathcal{L}(\theta) = -\mathbb{E}_t\!\left[\min\!\left(\varrho_t \hat{A}_t,\, \operatorname{clip}(\varrho_t, 0.8, 1.2)\hat{A}_t\right)\right]
+  + 0.5\,\mathbb{E}_t\!\left[(V_\theta - \hat{R}_t)^2\right]
+  - 0.005\,\mathbb{E}_t\!\left[\mathcal{H}(\pi_\theta)\right].
+  \label{eq:ppo-loss}
+\end{equation}
+In Part II, GAE uses $\gamma = 0.99$ and $\lambda_{\mathrm{GAE}} = 0.95$; each batch of $3{,}072$ joint environment steps ($96$ parallel environments $\times$ $32$ steps) is optimized for $4$ epochs with global gradient-norm clipping at $1.0$.
+
+Crucially, Part II holds the shared team reward identical across three distinct information structures so that performance differences isolate policy decomposition and critic conditioning:
+\begin{itemize}
+  \item \textbf{B (Whole-Body PPO):} A single actor outputs all $27$ joint targets ($12$ lower + $15$ upper), paired with a single global critic. Locomotion velocity gradients and manipulation tray-leveling gradients mix directly inside one shared policy network.
+  \item \textbf{D (Upper/Lower IPPO):} Independent PPO splits decision-making into two decentralized actors---a $12$-D lower-body actor and a $15$-D upper-body actor---each paired with its own local critic conditioned on local observations.
+  \item \textbf{F (Upper/Lower MAPPO):} Multi-Agent PPO~\cite{yu2022mappo} uses the exact same decentralized $12$-D and $15$-D actors as \textbf{D} at execution time, but follows Centralized Training with Decentralized Execution (CTDE): both critics receive the full global joint state during training so that advantage estimates capture cross-body coupling (e.g., how a lower-body yaw maneuver affects upper-body tray tilt and ball drift).
+\end{itemize}
+
+\subsection{Curriculum Learning Paradigms and Catastrophic Forgetting}
+Curriculum learning shapes the sequence of training experiences to accelerate exploration and stabilize policy gradients~\cite{bengio2009curriculum}. Across our two phases, we examine two complementary curriculum families:
+\begin{enumerate}
+  \item \textbf{Feedback-Driven Automatic Teachers (Part I):} Rather than prescribing a fixed hand-tuned schedule, adaptive teachers evaluate frozen policy probes over a discrete task bank and update sampling probabilities via Boltzmann reweighting. Following Li et al.~\cite{li2026lp}, \textsf{LP} prioritizes tasks exhibiting positive recent return improvement; following Portelas et al.~\cite{portelas2020alp}, \textsf{ALP} prioritizes the magnitude of performance change $|\Delta\mu|$ (capturing both learning and forgetting); and following BeyondMimic~\cite{liao2025beyondmimic}, \textsf{Fail} concentrates sampling on tasks with high non-timeout failure rates.
+  \item \textbf{Stage-Gated Schedules vs.\ Persistent Coverage (Part II):} Staged curricula start from simplified maneuvers and unlock harder tasks once promotion gates are passed, whereas persistent coverage keeps all tasks in the sampling distribution from iteration $0$ and stages only auxiliary constraints or reward weights. As shown in continual learning~\cite{kirkpatrick2017forgetting}, shifting task distributions or optimization objectives without explicit retention constraints can overwrite previously consolidated representations---a failure mode we dissect empirically across Studies 2A and 2B.
+\end{enumerate}
+
+\FloatBarrier
+
+\section{Part I: What Does a Curriculum Teach the HOMIE Locomotion Policy?}
+
+A Unitree G1 humanoid can remain upright throughout an entire squat command and still miss its target base height by more than $20$\,cm. A curriculum teacher that counts falls receives a fundamentally different training signal from one that measures tracking error. Part I investigates how this choice of feedback reshapes command distributions, endpoint accuracy, and upper--lower dynamic coupling under HOMIE's level-ground configuration~\cite{ben2025homie,openhomie2025}.
+
+\subsection{HOMIE's Native Curriculum and Experimental Suite (Studies 1A \& 1B)}
+
+\paragraph{Exogenous upper-body command generator.}
+All nine runs retain HOMIE's $12$-DoF locomotion actor, proprioceptive state estimator, critic, PPO update rule, and G1 reward terms, changing only the command-sampling distribution. For each of the $15$ upper-body joints $j$, let $q_j^0$ be its default angle and select one position limit $q_j^{\pm}$ with equal probability. At each upper-target redraw, OpenHomie draws an envelope $\rho'_j$ and fraction $a_j$ independently across joints conditional on the curriculum level $\rho \in [0,1]$:
+\begin{align}
+  \rho'_j &\sim \operatorname{Exp}(\lambda)\ \text{truncated to }[0,1], &
+  a_j \mid \rho'_j &\sim \mathcal{U}(0, \rho'_j), &
+  q_j^* &= q_j^0 + a_j(q_j^{\pm} - q_j^0).
+  \label{eq:hc-target}
+\end{align}
+Joint targets are linearly interpolated from the previous commanded angle to $q_j^*$ over $51$ control steps ($1.02$\,s). While the HOMIE paper specifies $\lambda = 20(1-\rho)$, the released code uses $\lambda = 20(1-0.99\rho)$, yielding $\lambda = 0.2$ at $\rho = 1$. Native HOMIE initializes $\rho = 0$ and increments $\rho$ by $0.05$ (up to $1$) at eligible reset checks whenever the resetting environments' mean normalized forward-velocity tracking reward exceeds $80\%$ of its per-step scale.
+
+\paragraph{Lower-body commands and asynchronous clocks.}
+In the native lower-command generator (resampled nominally every $4$\,s and upon reset), the simulator selects standing with probability $1/6$, stationary height squatting with probability $1/3$ ($h^* \sim \mathcal{U}[0.24, 0.74]$\,m, zero velocity), or walking with probability $1/2$ ($h^* = 0.74$\,m, $v_x^* \in [-0.8, 1.2]$\,m/s, $v_y^* \in [-0.5, 0.5]$\,m/s, $\omega^* \in [-0.8, 0.8]$\,rad/s). Because lower and upper commands operate on separate clocks ($4$\,s vs.\ $1.02$\,s), a lower-body command switch can occur mid-way through an ongoing upper-body motion, and an early reset leaves an environment waiting for the next upper boundary.
+
+\paragraph{Study 1A (5 upper levels) and Study 1B (25 joint cells).}
+To isolate upper-level scheduling from lower-command conditioning, we construct two complementary suites:
+\begin{itemize}
+  \item \textbf{Study 1A (Five upper-body distributions):} At each upper-target change, $\rho$ is drawn from $R = \{0, 0.25, 0.5, 0.75, 1\}$ while lower commands retain HOMIE's native mixture. We compare native \textbf{HOMIE}, a fixed uniform control over $R$ (\textbf{Upper uniform}), and three adaptive teachers: \textbf{Upper LP}, \textbf{Upper ALP}, and \textbf{Upper Fail}.
+  \item \textbf{Study 1B (Crossing 5 lower classes $\times$ 5 upper levels):} We partition lower commands into \emph{stand}, \emph{shallow squat} ($0.74 - h^* < 0.35$\,m), \emph{deep squat} ($0.74 - h^* \ge 0.35$\,m), \emph{slow walk} ($\|(v_x^*, v_y^*)\|_2 < 0.8$\,m/s), and \emph{fast walk} ($\|(v_x^*, v_y^*)\|_2 \ge 0.8$\,m/s). Combining lower class $\ell$ with level $r \in R$ yields $25$ task cells with prior $b_{\ell r} = b_\ell / 5$, where $b_\ell = (1/6, 1/6, 1/6, 1/4, 1/4)$. Because the native sampler assigns only $1/10$ to deep squats and $\approx 0.128$ to fast walks, \textbf{Joint fixed} holds $b_{\ell r}$ constant as an exact control for \textbf{Joint LP}, \textbf{Joint ALP}, and \textbf{Joint Fail}. At lower redraws, $\ell$ is sampled with marginal $p_{\ell\cdot} = \sum_r p_{\ell r}$; at upper boundaries, $r$ is drawn conditionally via $p_{\ell r} / p_{\ell\cdot}$.
+\end{itemize}
+
+\paragraph{Probe evaluation and probability update.}
+Every $25$ PPO updates, the policy is frozen and probed across $32$ parallel environments per curriculum cell for up to $H = 1{,}000$ control steps ($20$\,s)---$160$ probe environments per node in Study 1A versus $800$ in Study 1B (probe rollouts do not enter the PPO batch). Let $e_x, e_y, e_\omega, e_h$ denote body-frame velocity, yaw-rate, and base-height errors. For cell $i$ at probe $k$, with first-episode length $T_n \le H$ (zero score after early termination), the unitless cell score is
+\begin{equation}
+  S_{i,k} = \frac{1}{32H}\sum_{n=1}^{32}\sum_{t=1}^{T_n}
+  \frac{\exp(-e_{x,nt}^2/0.25) + \exp(-e_{y,nt}^2/0.25) + \exp(-e_{\omega,nt}^2/0.25) + \exp(-4|e_{h,nt}|)}{4}.
+  \label{eq:hc-score}
+\end{equation}
+Let $f_{i,k} \in \{0, 1/32, \dots, 1\}$ be the non-timeout termination fraction. Initializing $\mu_{i,0} = S_{i,0}$, each update computes $\mu_{i,k} = (S_{i,k} + \mu_{i,k-1})/2$ and $\Delta\mu_{i,k} = \mu_{i,k} - \mu_{i,k-1}$. Priorities are $s_i = \Delta\mu_{i,k}$ for \textsf{LP}, $s_i = |\Delta\mu_{i,k}|$ for \textsf{ALP}, and $s_i = f_{i,k}$ for \textsf{Fail}. Given prior $b_i$ ($0.2$ in Study 1A; $0.05$ for walks and $1/30$ for stand/squat in Study 1B), the next sampling distribution is
+\begin{equation}
+  p_{i,k} = 0.10\,b_i + 0.90\,\frac{b_i \exp(s_i / 0.10)}{\sum_j b_j \exp(s_j / 0.10)}.
+  \label{eq:hc-prob}
+\end{equation}
+All nine runs train with seed $1$ for $2{,}000$ PPO updates ($4{,}096$ envs $\times$ $50$ steps = $409.6$M transitions). Every $25$ updates ($81$ nodes total), all policies are evaluated on an identical native lower-command bank at $\rho = 1$ ($32$ envs) to compute the time-integrated mean score $\bar{S}$ (trapezoidal integral divided by $2{,}000$). Final endpoint errors are measured on an independent $1{,}000$-environment test (seed $42$).
+
+\subsection{Learning Curves and Endpoint Tracking Comparison}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/part1_learning_curves.pdf}
+  \caption{Part I training episode return (measured on each policy's own training commands, 25-update smoothed), common-test tracking score on the fixed 32-environment bank ($\rho=1$), and common-test base-height error across $2{,}000$ PPO updates.}
+  \label{fig:part1-curves}
+\end{figure}
+
+Figure~\ref{fig:part1-curves} and Table~\ref{tab:part1-endpoint} reveal a clear divergence between training return, time-integrated common-test score $\bar{S}$, and final endpoint precision:
+\begin{itemize}
+  \item \textbf{Study 1A (Upper-only curricula):} Simply randomizing uniformly over the five upper levels (\textbf{Upper uniform}) increases $\bar{S}$ from $0.6993$ (native \textbf{HOMIE}) to $0.7189$. Adding progress-based feedback boosts performance further: \textbf{Upper LP} and \textbf{Upper ALP} achieve $\bar{S} = 0.7448$ and $0.7313$, cutting $1{,}000$-environment endpoint height error down to $1.53$\,cm and $1.75$\,cm from $3.08$\,cm (\textbf{Upper uniform}) and $3.17$\,cm (\textbf{HOMIE}). By contrast, \textbf{Upper Fail} reaches $\bar{S} = 0.7308$ over training but finishes with a much higher $4.12$\,cm height error.
+  \item \textbf{Study 1B (Joint 25-cell curricula):} Under the heavier deep-squat and fast-walk prior, \textbf{Joint fixed} achieves the highest time-integrated common-bank score ($\bar{S} = 0.7282$ vs.\ $0.7103$--$0.7142$) because it avoids early instability: during updates $0$--$500$, time-averaged early termination is $38.2\%$ for \textbf{Joint fixed} versus $47.0\%$ (\textsf{LP}), $41.9\%$ (\textsf{ALP}), and $45.7\%$ (\textsf{Fail}), and during updates $500$--$1{,}000$ its mean height error is $7.23$\,cm versus $8.38$--$8.72$\,cm. However, at the end of training (updates $1{,}900$--$2{,}000$), \textbf{Joint Fail}'s common-bank height error drops from $3.48$ to $2.29$\,cm, and on the $1{,}000$-environment endpoint test it outperforms \textbf{Joint fixed} ($2.48$\,cm vs.\ $3.34$\,cm). Weighting the $25$ class-conditioned probe scores by the initial joint prior yields the same pattern: \textbf{Joint fixed}, \textsf{LP}, \textsf{ALP}, and \textsf{Fail} average $0.7282$, $0.7164$, $0.7161$, and $0.7155$ across training, yet at update $2{,}000$ \textsf{Fail} scores $0.8555$ versus $0.8394$ for \textbf{Joint fixed}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Part I nine G1 policies at equal PPO training budgets ($409.6$M transitions). Return is the mean of the last 25 update-level means. $\bar{S}$ is the time-integrated common-test score ($\rho=1$). The rightmost six columns come from the independent $1{,}000$-environment endpoint test (seed 42).}
+\label{tab:part1-endpoint}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Tracking error $\downarrow$} & \multicolumn{3}{c}{Other endpoint measures} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Policy & Return & $\bar{S}\uparrow$ & Planar & Yaw & Height & Sym.$\downarrow$ & Alive$\uparrow$ & Ended \\
+& & & m/s & rad/s & cm & & s & /1000 \\
+\midrule
+HOMIE         & 87.01 & .6993 & .1699 & .3486 & 3.17 & .00654 & 19.985 & 1 \\
+Upper uniform & 87.87 & .7189 & .1850 & .3542 & 3.08 & .00807 & 19.989 & 2 \\
+Upper LP      & 95.41 & .7448 & .1677 & .3486 & 1.53 & .00684 & 19.929 & 6 \\
+Upper ALP     & 95.02 & .7313 & .1744 & .3416 & 1.75 & .00550 & 19.972 & 2 \\
+Upper Fail    & 87.12 & .7308 & .1756 & .3492 & 4.12 & .00722 & 19.983 & 3 \\
+\midrule
+Joint fixed   & 82.82 & .7282 & .1907 & .3671 & 3.34 & .00644 & 20.000 & 0 \\
+Joint LP      & 80.49 & .7113 & .1848 & .3700 & 4.45 & .00889 & 19.983 & 1 \\
+Joint ALP     & 81.86 & .7142 & .1846 & .3616 & 2.95 & .00607 & 19.997 & 1 \\
+Joint Fail    & 80.91 & .7103 & .1823 & .3627 & 2.48 & .00615 & 19.969 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Upper--Lower Coupling: Switch Boundaries, Pre-Switch Load, and Paired Contrasts}
+
+Why did moving from five upper levels to $25$ joint cells alter rankings---and what actually drives instability when upper-body targets shift? To answer this, we examine frozen Study 1A policies along two diagnostic axes: abrupt target-switch geometry (Figure~\ref{fig:part1-boundaries}) and matched lower-command paired contrasts (Figure~\ref{fig:part1-paired}).
+
+\paragraph{What predicts failure at an upper-target switch?}
+For three successive commanded upper-joint endpoints $q_{k-1}, q_k, q_{k+1}$ over segment duration $T = 1.02$\,s, define the planned RMS displacement $A_k$ and RMS change in commanded angular velocity $J_k$:
+\begin{equation}
+  A_k = \operatorname{RMS}(q_{k+1} - q_k), \qquad
+  J_k = \operatorname{RMS}\!\left(\frac{q_{k+1} - q_k}{T} - \frac{q_k - q_{k-1}}{T}\right).
+\end{equation}
+In Figure~\ref{fig:part1-boundaries}, at update $100$ under $\rho = 1$, switches with $A_k \ge 30^\circ$ fail $48.0\%$ of the time ($12/25$) for $30 \le J_k < 60^\circ$/s versus $59.1\%$ ($149/252$) for $J_k \ge 60^\circ$/s; by update $2{,}000$, $0$ of $386$ events in that highest bin terminate early. Pooling early checkpoints (updates $0$--$100$) within strata of policy, checkpoint, $\rho$, lower command, and $A_k$, the 1-s failure-rate gap between the highest and lowest $J_k$ quartiles is only $+2.03$ percentage points (95\% CI $[-0.72, 4.81]$). Under the exact same stratification, however, the highest versus lowest quartiles of \emph{pre-switch leg torque utilization} (maximum across leg joints of mean absolute torque over the preceding $100$\,ms divided by torque limit) show a massive $73.1\%$ versus $42.6\%$ failure rate. In four-fold cross-validation holding out entire command replicas, adding upper-body features (each $+10^\circ$ shoulder/elbow RMS displacement associates with $+2.99$\,pp failure; each $+25$\,pp reversing joints associates with $+2.20$\,pp) reduces the Brier score only marginally from $0.14422$ to $0.14382$, whereas adding pre-switch leg torque utilization alone drops it to $0.11564$. Thus, \textbf{the legs' pre-existing physical load carries decisive predictive information beyond upper-body disturbance descriptors}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/part1_motion_boundaries.pdf}
+  \caption{One second after an upper-target switch under native HOMIE at $\rho = 1$. Comparing update $100$ (top) to update $2{,}000$ (bottom) shows early-termination failure rates (left) and planar velocity errors (right) binned by planned displacement $A_k$ and commanded velocity jump $J_k$.}
+  \label{fig:part1-boundaries}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/part1_paired_response.pdf}
+  \caption{Paired change in tracking error when switching the upper-body sampler from $\rho = 0$ to $\rho = 1$ under identical lower commands (Study 1A policies, updates $500$--$2{,}000$, 95\% command-replica bootstrap CIs). Deep squats incur a significantly larger height-error penalty than shallow squats.}
+  \label{fig:part1-paired}
+\end{figure}
+
+\paragraph{Paired response across lower-command classes.}
+Pairing identical command-replica IDs between $\rho = 0$ and $\rho = 1$ across Study 1A checkpoints (updates $500$--$2{,}000$; Figure~\ref{fig:part1-paired}) reveals strong task-dependent coupling: broadening upper-body motion increases height error by $1.90$\,cm during deep squats versus $0.83$\,cm during shallow squats (an extra penalty of $+1.06$\,cm, 95\% CI $[0.31, 2.03]$). For walking, planar velocity error rises by $+0.070$\,m/s on fast walks versus $+0.031$\,m/s on slow walks (difference $+0.039$\,m/s, $[-0.011, 0.092]$). An upper-only teacher collapses deep squats and shallow squats into one scalar score per $\rho$, obscuring this physical interaction.
+
+\subsection{Adaptive Practice Allocation and Residual Task Difficulty}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/part1_sampling.pdf}
+  \caption{Study 1B sampling probability (logarithmic scale) assigned to each of the 25 lower-command $\times$ upper-level ($\rho$) cells across $80$ training blocks ($2{,}000$ updates). \textsf{Fail} sharply concentrates on fast walking at $\rho=1$ ($27.62\%$ peak at update $250$) before redistributing.}
+  \label{fig:part1-sampling}
+\end{figure}
+
+Figure~\ref{fig:part1-sampling} traces how each Study 1B teacher reallocates practice. In Study 1A, peak cell probabilities reached $31.18\%$ at $\rho=0.75$ (\textsf{LP}, update $150$), $30.50\%$ at $\rho=0$ (\textsf{ALP}, update $175$), and $56.68\%$ at $\rho=1$ (\textsf{Fail}, update $150$), while native HOMIE first reached $\rho=1$ at update $1{,}250$. In Study 1B ($25$ cells):
+\begin{itemize}
+  \item \textsf{LP} peaked at $6.80\%$ for slow walking at $\rho=1$ (update $200$, after a $+0.104$ score gain); \textsf{ALP} peaked at $8.01\%$ for standing at $\rho=0$ (update $125$, $+0.200$ gain) and also raised fast walking at $\rho=0.75$ to $5.66\%$ at update $1{,}800$ following a $-0.0174$ regression.
+  \item \textsf{Fail} assigned $27.62\%$ to fast walking at $\rho=1$ after update $250$ when $17/32$ probes terminated early. Because its marginals for fast walking ($42.72\%$) and $\rho=1$ ($43.93\%$) would predict only $18.77\%$ under independence, the $+8.85$\,pp excess directly demonstrates \emph{cell-level coupling awareness}. Actual upper-target draws in that cell surged from $3{,}538$ to $26{,}645$, and probe failures fell to $14/32$ (update $275$) and $4/32$ (update $300$). Across the second half of training, mean total-variation distance from the prior was $0.72$\,pp (\textsf{LP}), $1.00$\,pp (\textsf{ALP}), and $3.89$\,pp (\textsf{Fail}); additionally, during updates $0$--$250$, $24.04\%$, $24.28\%$, and $22.15\%$ of transitions were spent waiting for a new upper target after reset.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/part1_task_response.pdf}
+  \caption{Mean physical tracking errors when each lower-command class is held fixed for up to $20$\,s across late checkpoints (updates $1{,}500$--$2{,}000$, 21 nodes $\times$ 32 replicas per cell).}
+  \label{fig:part1-task-response}
+\end{figure}
+
+Holding the lower class fixed for full $20$-s probes over updates $1{,}500$--$2{,}000$ (Figure~\ref{fig:part1-task-response}) exposes a fundamental blind spot in failure-based curricula. In deep squats, \textbf{Joint LP} suffers a mean absolute height error of $26.02$\,cm (worse than \textbf{Joint fixed}'s $21.63$\,cm at all $21$ checkpoints), yet \emph{zero} of its $21 \times 5 \times 32$ probes terminate early. Once a policy avoids falling, \textsf{Fail}'s priority $f_{i,k}$ drops to zero regardless of residual tracking error (\textbf{Joint Fail} still reduces deep-squat error to $20.31$\,cm, outperforming \textbf{Joint fixed} at $11/21$ nodes). Meanwhile, late-training sensitivity to $\rho$ ($0 \to 1$) remains consistently larger in fast walking ($0.0416$--$0.0483$\,m/s) than in slow walking ($0.0198$--$0.0262$\,m/s) across $20$--$21$ of $21$ checkpoints for all five Study 1B/uniform policies, whereas the deep-minus-shallow squat increment narrows to $-0.18$ to $+0.30$\,cm under sustained $20$-s commands despite deep squats retaining a high absolute bias.
+
+\subsection{Conceptual Bridge: From Exogenous Disturbances to an Active Two-Agent Game}
+
+\begin{bridgebox}[Why Part I Naturally Motivates Dual-Agent Modeling in Part II]
+Part I proves that upper-body disturbances and lower-body locomotion do not decouple: failure risk is governed by pre-switch leg torque load, and upper-motion sensitivity depends systematically on the lower-body task regime. When the upper body is merely a procedural disturbance generator, curricula can only adjust \emph{how often} difficult combinations are sampled---and still struggle when rewards, failure triggers, and tracking goals disagree. In real loco-manipulation, however, the upper body is not an adversary or random noise source; it is a \emph{controllable partner} that can actively compensate for leg accelerations, stabilize a payload, and coordinate timing with leg strides. Rather than forcing a single $27$-DoF monolithic actor to reconcile competing locomotion and manipulation gradients, Part II explicitly models the $12$-DoF lower body and $15$-DoF upper body as \textbf{two cooperative RL agents} interacting through shared physics and a shared team reward.
+\end{bridgebox}
+
+\FloatBarrier
+
+\section{Part II: Multi-Agent Upper/Lower Control on Coupled Ball-on-Tray Loco-Manipulation}
+
+To test whether decomposing the policy into cooperative upper and lower agents unlocks capabilities unattainable by a single whole-body policy---and to study how training schedules govern long-horizon retention---Part II evaluates \textbf{B} (Whole-Body PPO), \textbf{D} (Upper/Lower IPPO), and \textbf{F} (Upper/Lower MAPPO) on a challenging ball-on-tray loco-manipulation benchmark.
+
+\subsection{Task Formulation, Policy Architectures (\textbf{B}, \textbf{D}, \textbf{F}), and Shared Reward}
+
+\paragraph{Six ball-on-tray maneuvers and evaluation sets.}
+The Unitree G1 carries a $36 \times 28$\,cm tray with both hands while holding an unrestrained $45$\,g ball of radius $2.5$\,cm. Each $12$-s episode tests one of six maneuvers spanning increasing dynamic coupling: (1) \emph{strict-gait straight walking}, (2) \emph{gentle turning}, (3) \emph{reverse turning}, (4) \emph{straight emergency stop-restart}, (5) \emph{turning emergency stop-restart}, and (6) \emph{stop-pivot-restart}. Episodes require joint satisfaction of command tracking, braking, ball retention within the tray, no falls, and no contact violations. Two evaluation suites are used throughout: a \emph{fixed development set} of $16$ episodes per maneuver ($96$ total) evaluated every $240$ iterations, and a \emph{unified independent test set} of $48$ episodes per maneuver ($288$ total).
+
+\begin{table}[htbp]
+\centering
+\caption{Policy-structure comparison in Part II. All three architectures optimize the exact same shared reward and PPO hyperparameters ($96$ environments $\times$ $32$ steps = $3{,}072$ joint steps per iteration).}
+\label{tab:part2-arch}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{} >{\bfseries}p{1.95cm} *{3}{>{\raggedright\arraybackslash}X} @{}}
+\toprule
+Component & \textbf{B}: Whole-Body PPO & \textbf{D}: Upper/Lower IPPO & \textbf{F}: Upper/Lower MAPPO \\
+\midrule
+Actor(s) & Single actor outputting $27$-D whole-body actions & Dual decentralized actors: $12$-D lower body + $15$-D upper body & Same decentralized $12$-D and $15$-D actors as \textbf{D} \\
+Critic(s) & Single global critic & Two local critics (local observations) & Two global-state critics (CTDE) \\
+Reward & Shared team reward $r_t$ & Shared team reward $r_t$ & Shared team reward $r_t$ \\
+Mechanism & Monolithic joint decision & Upper/lower specialization & Centralized training, decentralized execution \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Shared team reward.}
+As summarized in Table~\ref{tab:part2-arch}, \textbf{B}, \textbf{D}, and \textbf{F} share an identical reward $r_t = r_t^{\mathrm{loc}} + r_t^{\mathrm{man}} + r_t^{\mathrm{safe}}$, where $r_t^{\mathrm{loc}} = r_t^{\mathrm{Homie}} + r_t^{\mathrm{track}} + r_t^{\mathrm{pivot}} + w_g r_t^{\mathrm{gait}}$. Let $(\mathbf{c}_v, c_\omega)$ and $(\mathbf{v}, \omega_z)$ be commanded and measured planar velocity and yaw rate, and let $(z)_+ = \max(z, 0)$. The tracking and stop-pivot terms are
+\begin{align}
+  e_t &= \sqrt{\|\mathbf{v} - \mathbf{c}_v\|_2^2 + \left(\frac{0.22}{0.28}\right)^2(\omega_z - c_\omega)^2}, \\
+  r_t^{\mathrm{track}} &= \Delta t\, w_{\mathrm{tr}}\!\left[12\exp\!\left(-\left(\frac{e_t}{0.22}\right)^2\right) + 6\left(1 - \frac{e_t}{\max(|c_x|, 0.35)}\right)_+\right], \\
+  r_t^{\mathrm{pivot}} &= \Delta t\,\mathbf{1}_{\{c_x=0,\, c_\omega \neq 0\}}\!\left[6e^{-(|\omega_z - c_\omega|/0.12)^2} - 5\min(|\omega_z - c_\omega|, 1) - 5\min(\|\mathbf{v}\|_2, 1)\right].
+\end{align}
+Let $d_{\mathrm{ball}}$ denote planar ball-to-tray-center distance, $s$ planar ball speed, $\theta$ tray tilt, $e_g$ grasp error, and $e_p$ tray-position error. The manipulation and safety terms are
+\begin{align}
+  r_t^{\mathrm{man}} &= \Delta t\!\left[3e^{-(d_{\mathrm{ball}}/0.07)^2} + e^{-(s/0.35)^2} - 3(\theta - 0.35)_+^2 + e^{-(e_g/0.04)^2} + e^{-(e_p/0.06)^2}\right], \\
+  r_t^{\mathrm{safe}} &= \sum_j \alpha_j \phi_j - 2\,\mathbf{1}_{\{\mathrm{fall}\vee\mathrm{drop}\vee\mathrm{interfere}\vee\mathrm{stall}\}} - \Delta t\,\lambda_c\,\mathbf{1}_{\{\mathrm{hand\text{-}tray}\}}.
+\end{align}
+Here $r_t^{\mathrm{gait}}$ enforces a phase-clock natural gait (alternating footfalls, swing clearance, stance loading, stride, and anti-slip). Because all three methods optimize this identical reward, behavioral differences arise strictly from policy and critic factorization.
+
+\subsection{Study 2A: Seven-Stage Action Curriculum --- Fast Acquisition and Long-Horizon Forgetting}
+
+\paragraph{Curriculum design and early acquisition.}
+Study 2A begins at Stage S0 with $100\%$ strict-gait straight walking and progressively unlocks gentle turning, emergency stop-restarts, reverse turning, turning stop-restarts, and stop-pivot-restart (Table~\ref{tab:study2a-stages}). Promotion checks occur every $240$ iterations and require at least $13/16$ successes on every scenario active in the current stage for three consecutive evaluations. Although prior maneuvers retain small sampling weights after promotion, probability mass concentrates on newly added difficulties.
+
+\begin{table}[htbp]
+\centering
+\caption{Study 2A seven-stage command-template curriculum and observed stage-entry iterations (``entry'' denotes the first iteration trained under the new stage; S4--S6 were never reached).}
+\label{tab:study2a-stages}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{} >{\bfseries}p{0.65cm} >{\raggedright\arraybackslash}X *{3}{>{\centering\arraybackslash}p{1.05cm}} @{}}
+\toprule
+Stage & Command-template sampling distribution per iteration & \textbf{B} entry & \textbf{D} entry & \textbf{F} entry \\
+\midrule
+S0 & Strict straight 100\% & 0 & 0 & 0 \\
+S1 & Strict straight 25\%; easy gentle turn 37.5\%; easy straight stop-restart 37.5\% & 2,401 & 2,641 & 2,881 \\
+S2 & Strict straight 20\%; easy gentle turn / straight stop-restart 12.5\% each; medium variants 27.5\% each & -- & 27,361 & 8,641 \\
+S3 & Strict straight 16\%; easy variants 8\% each; medium variants 9\% each; reverse turn 25\%; fast straight stop-restart 25\% & -- & 28,801 & -- \\
+S4 & Strict straight 12\%; easy 4\% each; medium 5\% each; reverse turn / fast stop-restart 15\% each; turning stop-restart / stop-pivot-restart 20\% each & -- & -- & -- \\
+S5 & Same maneuvers as S4; initial ball offsets of $1.4 / 4$\,cm (30/70\% mix) & -- & -- & -- \\
+S6 & Same maneuvers as S4; initial ball offsets of $1.4 / 4 / 7.5$\,cm (30/25/45\% mix) & -- & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Study 2A promotion-gate performance (covering current-stage maneuvers only) vs.\ fixed six-maneuver development set ($96$ episodes) at stage entry.}
+\label{tab:study2a-transitions}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method and transition & New-stage entry & Promotion test & Fixed 6-maneuver dev.\ set \\
+\midrule
+\textbf{B}: S0 $\rightarrow$ S1 & 2,401  & 16/16 (100\%)    & 20/96 (20.83\%) \\
+\textbf{D}: S0 $\rightarrow$ S1 & 2,641  & 16/16 (100\%)    & 28/96 (29.17\%) \\
+\textbf{F}: S0 $\rightarrow$ S1 & 2,881  & 16/16 (100\%)    & 30/96 (31.25\%) \\
+\textbf{F}: S1 $\rightarrow$ S2 & 8,641  & 46/48 (95.83\%)  & 36/96 (37.50\%) \\
+\textbf{D}: S1 $\rightarrow$ S2 & 27,361 & 47/48 (97.92\%)  & 64/96 (66.67\%) \\
+\textbf{D}: S2 $\rightarrow$ S3 & 28,801 & 46/48 (95.83\%)  & 73/96 (76.04\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:study2a-transitions} and Table~\ref{tab:study2a-tests}, all three policies clear S0 within $2{,}400$--$2{,}900$ iterations, and \textbf{F} enters S2 earliest at $8{,}641$ (vs.\ $27{,}361$ for \textbf{D}). On the paired $288$-episode independent test at iteration $10{,}560$, \textbf{F} leads decisively with $140/288$ ($48.6\%$) versus $91/288$ ($31.6\%$) for \textbf{D} and $61/288$ ($21.2\%$) for \textbf{B}. In particular, \textbf{F} achieves $48/48$ on gentle turning and $32/48$ on reverse turning (vs.\ $5/48$ for \textbf{D} and $0/48$ for \textbf{B}), while \textbf{D} leads on straight stop-restart ($13/48$ vs.\ $9/48$ for \textbf{F}). Concentrating early samples on basic locomotion increases reward density, dual actors isolate leg-tracking and arm-stabilization gradients, and \textbf{F}'s centralized critics leverage global state to coordinate yaw turning with tray compensation earlier in training.
+
+\begin{table}[htbp]
+\centering
+\caption{Study 2A independent-test performance on the unified $288$-episode command bank ($48$ episodes per maneuver). Left: per-maneuver breakdown at iteration $10{,}560$. Right: longitudinal retests on the exact same $288$ commands.}
+\label{tab:study2a-tests}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lccc@{\hspace{1.8em}}lccc@{}}
+\toprule
+\multicolumn{4}{@{}c}{Paired test at iteration 10,560 (/48 per maneuver)} & \multicolumn{4}{c@{}}{Longitudinal retests (/288 total)} \\
+\cmidrule(r){1-4}\cmidrule(l){5-8}
+Maneuver & \textbf{B} & \textbf{D} & \textbf{F} & Checkpoint & \textbf{B} & \textbf{D} & \textbf{F} \\
+\midrule
+Strict-gait straight walking   & 40 & 46 & \textbf{48} & Iter 10,560 & 61 & 91 & \textbf{140} \\
+Gentle turning                 & 21 & 26 & \textbf{48} & Iter 28,800 & 72 & \textbf{214} & 0 \\
+Reverse turning                & 0  & 5  & \textbf{32} & Iter 40,320 & 0  & \textbf{66}  & 0 \\
+Straight emergency stop-restart & 0 & \textbf{13} & 9 & & & & \\
+Turning emergency stop-restart  & 0 & 1  & \textbf{2} & & & & \\
+Stop-pivot-restart             & 0  & 0  & \textbf{1} & & & & \\
+\midrule
+Total (/288)                   & 61 & 91 & \textbf{140} & & & & \\
+Success rate                   & 21.2\% & 31.6\% & \textbf{48.6\%} & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Rapid post-promotion forgetting and data-starvation collapse.}
+Retesting promoted policies on the exact same $16$ promotion inputs using weights from just $720$ iterations later exposes severe fragility: after S0$\to$S1, strict-gait straight walking drops from $16/16$ to $0/16$ in \emph{all three} methods. After \textbf{F} enters S2, strict walking holds at $16/16$, but previously passed gentle turning drops from $16/16$ to $0/16$ and straight stop-restart drops from $14/16$ to $0/16$; similarly, \textbf{D} repeatedly loses straight stop-restart from $15/16$ or $14/16$ down to $0/16$ after subsequent promotions. Passing a stage gate therefore measures transient capability, not skill consolidation.
+
+Over long horizons (Figures~\ref{fig:part2-expA-dev-joint}--\ref{fig:part2-expA-test-bars}), both \textbf{F} and \textbf{B} suffer complete collapse: \textbf{F} records $0/96$ across $88$ consecutive development evaluations starting at iteration $19{,}440$, and \textbf{B} remains at $0/96$ from iteration $30{,}480$ onward. Both develop first-step hand--tray interference that terminates episodes after $\approx 0.06$\,s. Because PPO learns strictly on-policy from visited states, $0.06$\,s terminations prevent the policy from ever reaching later braking or restart segments, locking training into a self-reinforcing \emph{data-starvation loop}. \textbf{D} displays substantially higher resilience---peaking at $82/96$ on the dev set at iteration $28{,}560$ and $214/288$ on the independent test at $28{,}800$---before eroding to $66/288$ at $40{,}320$ (retaining only $41/48$ strict straight walking and $25/48$ gentle turning, with all four difficult maneuvers at $0/48$). Thus, dual-agent decomposition raises capacity and delays collapse, but cannot by itself prevent curriculum-induced task-distribution drift.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/part2_expA_dev_joint.png}
+  \caption{Study 2A aggregate six-maneuver success rate on the fixed development set ($96$ episodes every $240$ iterations; faint lines show raw checks, thick lines show 5-check moving averages). Dashed verticals indicate stage transitions.}
+  \label{fig:part2-expA-dev-joint}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/part2_expA_dev_maneuvers.png}
+  \caption{Study 2A per-maneuver fixed-development-set trajectories ($16$ episodes per maneuver). \textbf{D} achieves broad mid-training mastery across difficult maneuvers before eroding late, whereas \textbf{B} and \textbf{F} collapse completely.}
+  \label{fig:part2-expA-dev-maneuvers}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/part2_expA_test_bars.png}
+  \caption{Unified independent-test success by maneuver at iterations $10{,}560$, $28{,}800$, and $40{,}320$ ($48$ episodes per maneuver; source plot labeled ``Experiment 1'', corresponding to Study 2A).}
+  \label{fig:part2-expA-test-bars}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Study 2B: Persistent Full-Task Coverage --- Higher Capability Ceiling and Objective-Weight Drift}
+
+\paragraph{Three-stage design without action-distribution switching.}
+To eliminate task-distribution drift, Study 2B keeps all six maneuvers continuously active from iteration $0$ using a fixed nine-template mixture ($12/4/4/5/5/15/15/20/20\%$, accurately described as \emph{fixed full-task coverage} rather than strict uniform sampling). Instead of gating maneuvers, Study 2B gates physical constraints and gait shaping across three stages (promotion requires $\ge 10/16$ on every maneuver across three consecutive $240$-iteration checks):
+\begin{itemize}
+  \item \textbf{Stage 1:} Acquire all six tasks with reduced natural-gait weight $w_g = 0.15\,w_{\max}$.
+  \item \textbf{Stage 2:} Over $2{,}400$ iterations, tighten the severe hand--tray contact threshold from $5$\,mm to $1$\,mm and increase the contact penalty.
+  \item \textbf{Stage 3:} Maintain the $1$\,mm constraint while linearly ramping the gait-reward weight $w_g$ from $0.15\,w_{\max}$ to $1.00\,w_{\max}$ over $2{,}400$ iterations.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Study 2B key checkpoint outcomes across fixed development ($96$ episodes) and unified independent test ($288$ episodes) evaluations.}
+\label{tab:study2b-checkpoints}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}lccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method / checkpoint & Dev.\ set & Independent test & Test rate & Interpretation \\
+\midrule
+\textbf{B} at 54,720       & 0/96  & 0/288   & 0.00\%  & No usable full-task policy within budget \\
+\textbf{D} best (34,080)   & 95/96 & 285/288 & 98.96\% & Decomposed IPPO achieves near-perfect mastery \\
+\textbf{D} final (54,720)  & 24/96 & 63/288  & 21.88\% & Severe degradation late in Stage 3 \\
+\textbf{F} at 54,720       & 94/96 & 285/288 & 98.96\% & Optimal deployment point after prolonged Stage 2 \\
+\textbf{F} at 64,320       & 92/96 & 265/288 & 92.01\% & At 80\% of Stage-3 gait ramp; hardest skills slip first \\
+\textbf{F} at 64,800       & 13/96 & 48/288  & 16.67\% & System-wide collapse upon reaching 100\% gait weight \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Dual-agent superiority ($285/288$ vs.\ $0/288$).}
+Allocating early samples to unmastered difficult maneuvers slows initial learning relative to Study 2A (Figures~\ref{fig:part2-expB-dev-maneuvers}--\ref{fig:part2-expB-test-maneuvers}). Yet once learned, persistent exposure prevents task disappearance: \textbf{D} enters Stage 2 at $29{,}040$ and peaks at $34{,}080$ with $95/96$ dev and $285/288$ ($98.96\%$) independent test success; \textbf{F} enters Stage 2 at $51{,}360$ and reaches the exact same $285/288$ ($98.96\%$) ceiling at $54{,}720$ ($94/96$ dev). By contrast, whole-body \textbf{B} stays at $0/288$ across the entire $54{,}720$-iteration budget (Table~\ref{tab:study2b-checkpoints}). Because all three methods receive the same task sampling and identical reward, \textbf{B}'s failure isolates multi-objective gradient conflict and poor credit assignment in a monolithic $27$-DoF actor---precisely the bottleneck resolved by upper/lower decomposition.
+
+\paragraph{Why Stage 3 is unnecessary and causes objective-weight drift collapse.}
+Crucially, persistent coverage does not guarantee indefinite stability: \textbf{D} enters Stage 3 at $32{,}160$ (ramp complete at $34{,}560$) and subsequently collapses to $63/288$ by $54{,}720$, while \textbf{F} enters Stage 3 at $62{,}400$ and drops from $285/288$ to $265/288$ at $64{,}320$ ($80\%$ ramp) and $48/288$ at $64{,}800$ ($100\%$ ramp). Stage-transition videos at Stage-2 qualification (\textbf{D} at $32{,}160$; \textbf{F} at $62{,}400$) confirm that both policies already exhibit continuous stepping, upright posture, level trays, and ball retention across all six maneuvers: before Stage 3, \textbf{D} scores $100\%$ on the first three categories and $43.75\%$ on stop-pivot-restart, while \textbf{F} scores $100\%$ on five categories and $81.25\%$ on stop-pivot-restart. Ramping $w_g$ to $100\%$ adds no new task capability, yet amplifies foot, torso, and posture regularization gradients that disrupt upper-body tray stabilization and braking coordination. Under the current task definition, training should therefore terminate at Stage-2 qualification rather than executing Stage 3.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/part2_expB_dev_maneuvers.png}
+  \caption{Study 2B per-maneuver fixed-development-set trajectories ($16$ episodes per maneuver). Both \textbf{D} and \textbf{F} achieve near-perfect mastery across all six maneuvers prior to Stage-3 destabilization, whereas monolithic \textbf{B} stays at $0\%$.}
+  \label{fig:part2-expB-dev-maneuvers}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/part2_expB_test_maneuvers.png}
+  \caption{Study 2B rotating development curves overlaid with unified independent-test markers (diamonds). The terminal cliff at the end of Stage 3 highlights severe conflict between $100\%$ gait reweighting and manipulation retention.}
+  \label{fig:part2-expB-test-maneuvers}
+\end{figure}
+
+\FloatBarrier
+
+\section{Cross-Part Synthesis: Unified Insights and Design Principles}
+
+\subsection{Why Dual-Agent Decomposition Outperforms Monolithic Whole-Body Control}
+Bridging Part I and Part II clarifies \emph{why} upper/lower factorization is decisive in coupled loco-manipulation:
+\begin{itemize}
+  \item \textbf{Physical coupling meets gradient isolation:} Part I established that leg torque load governs disturbance tolerance and that upper-motion sensitivity varies by locomotion regime. In monolithic \textbf{B}, $12$ leg joints and $15$ arm/waist joints share a single actor backbone, causing aggressive locomotion-tracking updates to perturb tray attitude and vice versa---resulting in $0/288$ success even under persistent full-task exposure.
+  \item \textbf{Specialization without sacrificing coordination:} Separating $12$-D lower and $15$-D upper actors (\textbf{D}, \textbf{F}) raises performance from $0/288$ to $285/288$ ($98.96\%$). Between the two decomposed schemes, \textbf{F} (MAPPO) learns coordinated turning fastest early in Study 2A ($140/288$ vs.\ $91/288$ at $10{,}560$) via global-state critics, whereas \textbf{D} (IPPO) proves more resilient under Study 2A distribution shifts ($214/288$ at $28{,}800$) and peaks earlier in Study 2B ($34{,}080$ vs.\ $54{,}720$). Current evidence thus establishes clear superiority of dual-agent decomposition over monolithic control, rather than universal superiority of MAPPO over IPPO.
+\end{itemize}
+
+\subsection{A Unified Taxonomy of Curriculum Failure Modes}
+Combining Part I and Part II exposes three distinct failure mechanisms when designing curricula and reward schedules for coupled humanoid control:
+\begin{enumerate}
+  \item \textbf{Feedback Blindness (Part I):} A curriculum can only optimize what its feedback signal measures. Failure-based sampling (\textsf{Fail}) reallocates practice effectively when episodes terminate early (e.g., $+8.85$\,pp cell interaction on fast walk at $\rho=1$), but assigns zero priority to a $26.02$\,cm deep-squat tracking bias once falls vanish. Conversely, scalar progress metrics (\textsf{LP}) over-smooth across heterogeneous lower-command classes unless conditioned on task cells.
+  \item \textbf{Task-Distribution Drift and Data Starvation (Study 2A):} Unconstrained stage promotion shifts sampling away from mastered maneuvers. Shared torso--leg coordination is overwritten within $720$ iterations, complex sequential maneuvers fail first, and first-step hand--tray interference ($0.06$\,s termination) cuts off on-policy exposure to braking and restart states.
+  \item \textbf{Objective-Weight Drift (Study 2B, Stage 3):} Even when task sampling is held fixed throughout training, linearly ramping an auxiliary gait-shaping weight from $15\%$ to $100\%$ shifts the optimization objective away from delicate tray stabilization, collapsing both \textbf{D} ($285 \to 63/288$) and \textbf{F} ($285 \to 48/288$).
+\end{enumerate}
+
+\subsection{Actionable Design Principles for Humanoid Loco-Manipulation RL}
+
+\begin{takeawaybox}[Four Design Principles Validated Across Part I and Part II]
+\begin{enumerate}
+  \item \textbf{Decompose coupled bodies into cooperating agents:} Split $12$-DoF locomotion and $15$-DoF manipulation into specialized actors (\textbf{D}/\textbf{F}) before tuning curricula; sampling alone cannot rescue a monolithic whole-body actor (\textbf{B}: $0/288$).
+  \item \textbf{Condition curriculum feedback on both physical regimes and non-binary tracking metrics:} Pair lower-body load/command classes with upper-body targets, and combine failure signals with continuous tracking errors so non-falling biases remain visible.
+  \item \textbf{Guard staged curricula with persistent coverage or retention replay:} Never rely on current-stage promotion gates alone; maintain a non-trivial replay floor across all prior maneuvers to prevent distribution drift and early-termination data starvation.
+  \item \textbf{Stop at constraint qualification and separate aesthetic fine-tuning:} Freeze and deploy weights once Stage-2 physical constraints are satisfied rather than applying large late-stage reward-weight ramps that induce objective drift.
+\end{enumerate}
+\end{takeawaybox}
+
+\FloatBarrier
+
+\section{Limitations and Recommended Future Work}
+
+Several methodological boundaries qualify our conclusions and motivate targeted follow-up experiments:
+\begin{itemize}
+  \item \textbf{Single-seed training runs:} Both Part I (seed $1$ per policy) and Part II (one long-horizon run per method/study) rely on single training seeds evaluated across large multi-replica test suites ($1{,}000$ environments in Part I; $96$ dev and $288$ test episodes in Part II). Multi-seed replication is required to bound run-to-run variance.
+  \item \textbf{Progressive cross-part differences:} Part I and Part II reflect a natural research progression on the same G1 platform rather than a single frozen hyperparameter grid ($4{,}096$ envs $\times$ $2{,}000$ updates in Part I vs.\ $96$ envs $\times$ $40{,}000$--$65{,}000$ iterations in Part II).
+  \item \textbf{Fixed-template vs.\ uniform coverage and sim-only scope:} Study 2B uses fixed nine-template proportions ($12/4/4/5/5/15/15/20/20\%$) rather than strict $1/6$ uniform sampling over maneuvers, and all evaluations are conducted in simulation.
+\end{itemize}
+
+We recommend four focused next experiments uniting Part I and Part II:
+\begin{enumerate}
+  \item \textbf{Matched-Marginal Multi-Seed Joint Replay (Part I):} Compare a joint $25$-cell curriculum against a factorized marginal control $p_{\ell\cdot}p_{\cdot r}$ replaying identical marginal schedules across multiple seeds to isolate the causal benefit of cell-level upper--lower pairing.
+  \item \textbf{Strict Three-Way Sampling Ablation (Part II):} Under identical physics, shared reward, and Stage 1--2 constraints, compare the Study 2A action curriculum, Study 2B's fixed mixture, and strict uniform $1/6$ six-maneuver sampling.
+  \item \textbf{Retention-Constrained Adaptive Replay:} Combine Part I's adaptive teacher philosophy with Part II's dual-agent control by reserving $20$--$30\%$ of each batch for prior maneuvers, reweighting toward the lowest-performing maneuver, and requiring minimum retention across all six maneuvers at every promotion gate.
+  \item \textbf{Stage-2 Early Stopping and Stratified Diagnostics:} Remove mandatory Stage 3; if gait refinement is needed, run a low-weight, rollback-guarded fine-tuning pass that halts immediately if any difficult maneuver regresses, while logging contact violations, ball drops, $0.06$\,s terminations, and realized late-segment state visitation.
+\end{enumerate}
+
+\section{Conclusion}
+
+Viewed together, Part I and Part II establish a unified story of how curriculum feedback and policy architecture co-determine success in humanoid loco-manipulation. In Part I, analyzing HOMIE's locomotion policy revealed that upper-body disturbances and lower-body tracking are tightly coupled through pre-switch leg torque load and task-specific dynamic sensitivity, while demonstrating that failure-based and progress-based curricula emphasize fundamentally different error modes. Recognizing this bidirectional physical interaction motivated reformulating active ball-on-tray loco-manipulation in Part II as a cooperative two-agent game between the $12$-DoF lower body and $15$-DoF upper body. Across $40{,}000$--$65{,}000$ training iterations, dual-agent IPPO (\textbf{D}) and MAPPO (\textbf{F}) consistently outperformed monolithic whole-body PPO (\textbf{B}), reaching $285/288$ ($98.96\%$) versus $0/288$ under persistent full-task coverage. At the same time, comparing a seven-stage action curriculum against persistent coverage cleanly separated two distinct sources of catastrophic forgetting---task-distribution drift (amplified by first-step contact data starvation) and objective-weight drift (triggered by Stage 3's $100\%$ gait-weight ramp). Combining dual-agent decomposition with persistent task exposure, retention-aware feedback, and early stopping at Stage-2 qualification offers a principled path toward reliable whole-body humanoid control.
+
+\FloatBarrier
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

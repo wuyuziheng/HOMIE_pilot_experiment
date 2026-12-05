@@ -1,0 +1,101 @@
+figure,panel,method,lower,rho,first_probe_update,last_probe_update_inclusive,probe_stride,n_checkpoints,rollouts_per_checkpoint_cell,metric,value,unit,source_file,source_fields,calculation
+task_response,Deep squat,uniform5,deep,0.0,1500,2000,25,21,32,height_error,22.521368335127562,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,uniform5,deep,0.25,1500,2000,25,21,32,height_error,22.87518950448858,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,uniform5,deep,0.5,1500,2000,25,21,32,height_error,22.962101984478217,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,uniform5,deep,0.75,1500,2000,25,21,32,height_error,23.225552787866416,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,uniform5,deep,1.0,1500,2000,25,21,32,height_error,23.597990107806087,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_fixed,deep,0.0,1500,2000,25,21,32,height_error,21.00371528404676,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_fixed,deep,0.25,1500,2000,25,21,32,height_error,21.596535550692067,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_fixed,deep,0.5,1500,2000,25,21,32,height_error,21.701968334954497,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_fixed,deep,0.75,1500,2000,25,21,32,height_error,21.81152990549102,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_fixed,deep,1.0,1500,2000,25,21,32,height_error,22.029027580485362,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_lp,deep,0.0,1500,2000,25,21,32,height_error,25.48778152548087,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_lp,deep,0.25,1500,2000,25,21,32,height_error,25.942834722490172,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_lp,deep,0.5,1500,2000,25,21,32,height_error,26.036044366418253,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_lp,deep,0.75,1500,2000,25,21,32,height_error,26.280590014226203,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_lp,deep,1.0,1500,2000,25,21,32,height_error,26.327662639197936,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_alp,deep,0.0,1500,2000,25,21,32,height_error,23.001014612680848,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_alp,deep,0.25,1500,2000,25,21,32,height_error,23.261301127713978,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_alp,deep,0.5,1500,2000,25,21,32,height_error,23.35377594875171,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_alp,deep,0.75,1500,2000,25,21,32,height_error,23.55760621778275,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_alp,deep,1.0,1500,2000,25,21,32,height_error,23.736549247462545,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_f,deep,0.0,1500,2000,25,21,32,height_error,19.871479993503037,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_f,deep,0.25,1500,2000,25,21,32,height_error,20.191304636082855,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_f,deep,0.5,1500,2000,25,21,32,height_error,20.22009891375338,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_f,deep,0.75,1500,2000,25,21,32,height_error,20.521243660553452,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Deep squat,joint_f,deep,1.0,1500,2000,25,21,32,height_error,20.766339536016538,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Fast walk,uniform5,fast,0.0,1500,2000,25,21,32,planar_velocity_error,0.30903623315081064,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,uniform5,fast,0.25,1500,2000,25,21,32,planar_velocity_error,0.3209245996576029,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,uniform5,fast,0.5,1500,2000,25,21,32,planar_velocity_error,0.3040839595681965,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,uniform5,fast,0.75,1500,2000,25,21,32,planar_velocity_error,0.3100754831663723,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,uniform5,fast,1.0,1500,2000,25,21,32,planar_velocity_error,0.3515488273800286,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_fixed,fast,0.0,1500,2000,25,21,32,planar_velocity_error,0.29467193126192776,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_fixed,fast,0.25,1500,2000,25,21,32,planar_velocity_error,0.30046887872722255,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_fixed,fast,0.5,1500,2000,25,21,32,planar_velocity_error,0.28524205646482614,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_fixed,fast,0.75,1500,2000,25,21,32,planar_velocity_error,0.2938972263254713,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_fixed,fast,1.0,1500,2000,25,21,32,planar_velocity_error,0.3362787765435714,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_lp,fast,0.0,1500,2000,25,21,32,planar_velocity_error,0.29107939672130667,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_lp,fast,0.25,1500,2000,25,21,32,planar_velocity_error,0.2984569250395332,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_lp,fast,0.5,1500,2000,25,21,32,planar_velocity_error,0.28415877562310227,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_lp,fast,0.75,1500,2000,25,21,32,planar_velocity_error,0.29313251625943343,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_lp,fast,1.0,1500,2000,25,21,32,planar_velocity_error,0.33346569479595295,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_alp,fast,0.0,1500,2000,25,21,32,planar_velocity_error,0.2892311373093638,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_alp,fast,0.25,1500,2000,25,21,32,planar_velocity_error,0.29471009768598866,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_alp,fast,0.5,1500,2000,25,21,32,planar_velocity_error,0.2788652242087127,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_alp,fast,0.75,1500,2000,25,21,32,planar_velocity_error,0.29113949212510937,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_alp,fast,1.0,1500,2000,25,21,32,planar_velocity_error,0.3375637090770823,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_f,fast,0.0,1500,2000,25,21,32,planar_velocity_error,0.2838178231132441,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_f,fast,0.25,1500,2000,25,21,32,planar_velocity_error,0.2936363873602611,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_f,fast,0.5,1500,2000,25,21,32,planar_velocity_error,0.27730045987154234,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_f,fast,0.75,1500,2000,25,21,32,planar_velocity_error,0.28950248411820656,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Fast walk,joint_f,fast,1.0,1500,2000,25,21,32,planar_velocity_error,0.3273536558177316,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Shallow squat,uniform5,shallow,0.0,1500,2000,25,21,32,height_error,5.167024028474193,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,uniform5,shallow,0.25,1500,2000,25,21,32,height_error,5.245859061740334,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,uniform5,shallow,0.5,1500,2000,25,21,32,height_error,5.258335089310998,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,uniform5,shallow,0.75,1500,2000,25,21,32,height_error,5.361804297890153,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,uniform5,shallow,1.0,1500,2000,25,21,32,height_error,5.962064563527343,cm,v2/uniform5/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_fixed,shallow,0.0,1500,2000,25,21,32,height_error,5.10699007945312,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_fixed,shallow,0.25,1500,2000,25,21,32,height_error,5.204485778617004,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_fixed,shallow,0.5,1500,2000,25,21,32,height_error,5.186906254970066,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_fixed,shallow,0.75,1500,2000,25,21,32,height_error,5.26126544954521,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_fixed,shallow,1.0,1500,2000,25,21,32,height_error,5.836296564881641,cm,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_lp,shallow,0.0,1500,2000,25,21,32,height_error,6.335384488793173,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_lp,shallow,0.25,1500,2000,25,21,32,height_error,6.549342747276557,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_lp,shallow,0.5,1500,2000,25,21,32,height_error,6.537615856351422,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_lp,shallow,0.75,1500,2000,25,21,32,height_error,6.5988641515374145,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_lp,shallow,1.0,1500,2000,25,21,32,height_error,7.357398352355114,cm,v2/joint_lp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_alp,shallow,0.0,1500,2000,25,21,32,height_error,5.612790099003657,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_alp,shallow,0.25,1500,2000,25,21,32,height_error,5.707681350015275,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_alp,shallow,0.5,1500,2000,25,21,32,height_error,5.671851738789322,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_alp,shallow,0.75,1500,2000,25,21,32,height_error,5.693808904055147,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_alp,shallow,1.0,1500,2000,25,21,32,height_error,6.188818776959074,cm,v2/joint_alp/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_f,shallow,0.0,1500,2000,25,21,32,height_error,5.132378622801409,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_f,shallow,0.25,1500,2000,25,21,32,height_error,5.182985548448571,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_f,shallow,0.5,1500,2000,25,21,32,height_error,5.166228257572009,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_f,shallow,0.75,1500,2000,25,21,32,height_error,5.2576619647572285,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Shallow squat,joint_f,shallow,1.0,1500,2000,25,21,32,height_error,5.813838545102135,cm,v2/joint_f/curriculum.csv,"iteration,lower,rho,height_error_m",100 x mean of 21 probe means
+task_response,Slow walk,uniform5,slow,0.0,1500,2000,25,21,32,planar_velocity_error,0.1861471641505414,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,uniform5,slow,0.25,1500,2000,25,21,32,planar_velocity_error,0.19189745788080226,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,uniform5,slow,0.5,1500,2000,25,21,32,planar_velocity_error,0.19077559468427455,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,uniform5,slow,0.75,1500,2000,25,21,32,planar_velocity_error,0.18822498596141532,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,uniform5,slow,1.0,1500,2000,25,21,32,planar_velocity_error,0.20707747870633245,m/s,v2/uniform5/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_fixed,slow,0.0,1500,2000,25,21,32,planar_velocity_error,0.1879660761056527,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_fixed,slow,0.25,1500,2000,25,21,32,planar_velocity_error,0.1955346323383614,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_fixed,slow,0.5,1500,2000,25,21,32,planar_velocity_error,0.1960652009709687,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_fixed,slow,0.75,1500,2000,25,21,32,planar_velocity_error,0.19136726749227068,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_fixed,slow,1.0,1500,2000,25,21,32,planar_velocity_error,0.21421430159101446,m/s,v2/joint_fixed/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_lp,slow,0.0,1500,2000,25,21,32,planar_velocity_error,0.18991635223871844,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_lp,slow,0.25,1500,2000,25,21,32,planar_velocity_error,0.19887738740001407,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_lp,slow,0.5,1500,2000,25,21,32,planar_velocity_error,0.19440924520724023,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_lp,slow,0.75,1500,2000,25,21,32,planar_velocity_error,0.19392495365387716,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_lp,slow,1.0,1500,2000,25,21,32,planar_velocity_error,0.21142194882756646,m/s,v2/joint_lp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_alp,slow,0.0,1500,2000,25,21,32,planar_velocity_error,0.1902694997225332,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_alp,slow,0.25,1500,2000,25,21,32,planar_velocity_error,0.1919052678130992,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_alp,slow,0.5,1500,2000,25,21,32,planar_velocity_error,0.1918903999191745,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_alp,slow,0.75,1500,2000,25,21,32,planar_velocity_error,0.1901002881152738,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_alp,slow,1.0,1500,2000,25,21,32,planar_velocity_error,0.210238777379691,m/s,v2/joint_alp/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_f,slow,0.0,1500,2000,25,21,32,planar_velocity_error,0.2004877982302458,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_f,slow,0.25,1500,2000,25,21,32,planar_velocity_error,0.20514111285090883,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_f,slow,0.5,1500,2000,25,21,32,planar_velocity_error,0.20464421687892717,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_f,slow,0.75,1500,2000,25,21,32,planar_velocity_error,0.204333316444349,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means
+task_response,Slow walk,joint_f,slow,1.0,1500,2000,25,21,32,planar_velocity_error,0.22031971238310571,m/s,v2/joint_f/curriculum.csv,"iteration,lower,rho,planar_error_m_s",Mean of 21 probe means

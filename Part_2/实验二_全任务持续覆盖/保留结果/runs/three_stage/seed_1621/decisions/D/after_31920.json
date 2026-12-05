@@ -1,0 +1,38 @@
+{
+  "target": 32160,
+  "trained_stage": 2,
+  "stage": 3,
+  "stage_started": 31920,
+  "reason": "criteria_met",
+  "trial_seed": 703755,
+  "action_success": {
+    "straight": 16,
+    "gentle_turn": 16,
+    "reverse_turn": 15,
+    "stop_restart": 16,
+    "turn_stop_restart": 15,
+    "pivot_stop_restart": 12
+  },
+  "clean_success": {
+    "straight": 16,
+    "gentle_turn": 16,
+    "reverse_turn": 15,
+    "stop_restart": 16,
+    "turn_stop_restart": 15,
+    "pivot_stop_restart": 12
+  },
+  "strict_success": {
+    "straight": 16,
+    "gentle_turn": 16,
+    "reverse_turn": 9,
+    "stop_restart": 16,
+    "turn_stop_restart": 14,
+    "pivot_stop_restart": 9
+  },
+  "clean_ratio": 1.0,
+  "streak": 3,
+  "next_streak": 0,
+  "contact_alarm": false,
+  "contact_alarm_streak": 0,
+  "next_contact_alarm_streak": 0
+}

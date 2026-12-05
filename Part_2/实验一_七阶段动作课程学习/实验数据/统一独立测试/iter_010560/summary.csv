@@ -1,0 +1,8 @@
+case,trials_per_method,B,D,F
+straight,48,40,46,48
+gentle_turn,48,21,26,48
+reverse_turn,48,0,5,32
+stop_restart,48,0,13,9
+turn_stop_restart,48,0,1,2
+pivot_stop_restart,48,0,0,1
+six_scenarios,288,61,91,140

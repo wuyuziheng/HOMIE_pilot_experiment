@@ -1,0 +1,221 @@
+% AI-assisted project report section, compiled from the two archived G1 training suites.
+% See provenance.tex and result_values.csv for sources, populations, units and assumptions.
+% Compile this file directly, or input it after the parent report's document class.
+\ifdefined\section
+  \let\HCendincludedfile\endinput
+\else
+  \let\HCendincludedfile\relax
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=22mm,top=19mm,bottom=21mm,headheight=14pt,headsep=6mm,includeheadfoot]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage{xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={What does a curriculum teach the HOMIE locomotion policy?},pdfauthor={G1 curriculum project}}
+\definecolor{inkblue}{HTML}{244B60}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{inkblue} G1 LOCOMOTION\quad /\quad CURRICULUM LEARNING}
+\fancyhead[R]{\footnotesize\sffamily PROJECT REPORT}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.46em plus 0.1em minus 0.1em}
+\setlength{\emergencystretch}{1.6em}
+\newcommand{\HCpage}{\clearpage}
+\newcommand{\HCsrc}[1]{\textup{\textsf{\footnotesize\color{inkblue} [#1]}}}
+\begin{document}
+\fi
+
+\providecommand{\HCpage}{}
+\providecommand{\HCfigdir}{figures/}
+\providecommand{\HCbibfile}{curriculum_refs}
+\providecommand{\HCsrc}[1]{\textup{\textsf{\footnotesize [#1]}}}
+\section{What does a curriculum teach the HOMIE locomotion policy?}
+\label{sec:hc-curriculum}
+
+A G1 humanoid can stay upright throughout a squat command and still miss the requested height by more than 20\,cm. A curriculum that counts falls receives a different signal about this episode from one that measures height tracking. We study how that choice of feedback changes the distribution of commands used to train HOMIE's locomotion policy. We compare nine training runs using both return on the training commands and repeated tests on common commands. In all five policies evaluated by lower-command class, changing from the smallest to the largest upper-body sampling level increased planar velocity error more during fast walking than during slow walking. \HCsrc{E2, E5}\footnote{Evidence codes E1--E6 refer to the accompanying \emph{Experimental provenance} and its numeric ledger.}
+
+\subsection{The curriculum already present in HOMIE}
+
+The locomotion actor produces targets for 12 leg joints. During training, a separate generator commands the waist and 14 arm joints. Their motion changes the dynamics that the legs must accommodate while tracking a commanded body-frame planar velocity $(v_x^*,v_y^*)$, yaw rate $\omega^*$ and base height $h^*$. All nine runs train the G1 locomotion policy in the released level-ground configuration. They retain the locomotion actor, proprioceptive state estimator, critic, PPO update rule and G1 reward terms. The intervention changes which commands generate the training trajectories. \cite{hc-homie,hc-code}
+
+For upper joint $j$, let $q_j^0$ denote its default angle and choose one of its two position limits, $q_j^\pm$, with equal probability. At a change of target, OpenHomie draws an envelope $\rho'_j$ and a fraction $a_j$ independently across joints, conditional on the common curriculum level $\rho$ according to
+\begin{align}
+ \rho'_j &\sim \operatorname{Exp}(\lambda)\ \text{truncated to }[0,1],
+ & a_j\mid \rho'_j &\sim \mathcal U(0,\rho'_j), &
+ q_j^* &= q_j^0+a_j(q_j^\pm-q_j^0).
+ \label{eq:hc-target}
+\end{align}
+A position controller receives a sequence of joint targets interpolated linearly from the previous commanded angle to $q_j^*$ over 51 control steps ($1.02$\,s). In Eq.~\eqref{eq:hc-target}, $\rho$ selects the distribution, $a_j$ sets a fraction of the available range on the selected side, and successive endpoints determine the \emph{commanded} displacement. Measured joint angles can lag behind these commands. The paper gives $\lambda=20(1-\rho)$ with a uniform limiting envelope at $\rho=1$. The released implementation uses $\lambda=20(1-0.99\rho)$, giving $\lambda=0.2$ at $\rho=1$. At $\rho=0$, large draws are rare but possible. Even a uniform envelope would still be followed by the second uniform draw. \cite[Sec.~III and Eqs.~(2)--(3)]{hc-homie}\cite{hc-code}
+
+The native upper curriculum starts at $\rho=0$. At eligible reset checks, it raises $\rho$ by $0.05$ up to 1 when the resetting environments' mean cumulative forward-velocity tracking reward, divided by the maximum episode length, exceeds $80\%$ of its per-step scale. The lower-command mixture stays fixed. At command resampling (nominally every 4\,s, also on reset), the generator chooses standing with probability $1/6$, a stationary height command with probability $1/3$, or walking with probability $1/2$. Standing and walking use $h^*=0.74$\,m. Squatting samples $h^*$ uniformly on $[0.24,0.74]$\,m with zero velocity commands. Walking samples $v_x^*\in[-0.8,1.2]$, $v_y^*\in[-0.5,0.5]$\,m/s and $\omega^*\in[-0.8,0.8]$\,rad/s. These fixed lower-command probabilities provide the reference distribution for our upper-only experiments. \cite{hc-code}
+
+Ben et al.\ compared the progressive upper sampler with two alternatives: using the limiting nested distribution throughout training and drawing the envelope uniformly on $[0,\rho]$ as the level increases. They reported lower final velocity and height tracking errors for their sampler, with similar terminal survival. Their evaluation used three independently trained policies per setting. Our fixed five-level mixture below is a separate control that randomizes $\rho$ at each upper-target draw. \cite[Sec.~IV-A and Fig.~7]{hc-homie}
+
+\HCpage
+\subsection{From three sampling rules to two HOMIE experiments}
+
+The three source methods choose different quantities to resample. Their definitions of progress and failure determine which trajectories the policy will see next.
+
+\begin{description}
+\item[Learning progress (LP).] Li et al.\ divide locomotion commands and terrain conditions into discrete tasks. They subtract a task's previous mean episodic return from its current mean and apply a temperature-scaled softmax over tasks. A task on which performance is improving receives more weight than one showing an equal-sized decline. This targets locations where the current policy is acquiring competence without specifying a difficulty ordering. \cite[Sec.~III-B, Eqs.~(6)--(7)]{hc-lp}
+\item[Absolute learning progress (ALP).] Portelas et al.\ compare the return at a new continuous task parameter with the return of its nearest previously sampled parameter. They use the absolute difference, fit a Gaussian mixture to recent parameter--ALP pairs, then sample a component in proportion to its mean ALP and draw a parameter from it. A uniform exploration branch covers other regions. Both improvement and loss of a previously acquired skill can attract samples. \cite[Sec.~4, Algorithm~1]{hc-alp}
+\item[Failure-based sampling (F).] BeyondMimic divides a reference motion into one-second time bins and tracks the failure frequency by bin. Its reset sampler smooths failure estimates over nearby bins so that the policy can practice starts leading into a failure, adds uniform probability mass and normalizes. The decision variable is the starting phase of a reference motion. \cite[adaptive sampling]{hc-fail}
+\end{description}
+
+\paragraph{Experiment 1. Five upper-body distributions.}
+Each upper-target change selects $\rho$ from $R=\{0,0.25,0.5,0.75,1\}$, then draws continuous joint targets by Eq.~\eqref{eq:hc-target}. The lower commands keep their native distribution. We compare native HOMIE, a fixed uniform draw over $R$ (Upper uniform), and three adaptive distributions (Upper LP, ALP and F). Upper uniform provides the fixed-probability control for the three adaptive teachers. \HCsrc{E1}
+
+\paragraph{Experiment 2. Crossing lower commands with upper levels.}
+We partition lower commands into stand, shallow squat, deep squat, slow walk and fast walk. A squat is deep when $0.74-h^*\geq0.35$\,m. A walking command is fast when $\|(v_x^*,v_y^*)\|_2\geq0.8$\,m/s. Continuous commands are sampled within the chosen class, including the native yaw range for walks. Combining class $\ell$ with level $r\in R$ gives 25 tasks. The reference mass is $b_{\ell r}=b_\ell/5$, with $b_\ell=(1/6,1/6,1/6,1/4,1/4)$ in the order given above. Joint fixed holds this table constant. Joint LP, ALP and F start from the same table and update it from probe rollouts. The native sampler assigns only $1/10$ to deep squats and approximately $0.128$ to fast walks. Joint fixed therefore controls for a change in command composition that Upper uniform retains from the original sampler. \HCsrc{E1}
+
+\paragraph{Which pair is executed?}
+At each lower-command redraw the simulator draws $\ell$ with probability $p_{\ell\cdot}=\sum_r p_{\ell r}$. At an upper-target boundary it draws $r$ with probability $p_{\ell r}/p_{\ell\cdot}$ for the \emph{current} lower class. Lower and upper commands have separate clocks. A lower redraw can occur while a previous upper trajectory is still in progress, and a reset can leave an environment waiting for the next upper boundary. Thus $p_{\ell r}$ describes planned draws, whereas the fraction of PPO transitions experienced in a cell must be counted from the simulation. \HCsrc{E1, E4}
+
+\HCpage
+\subsection{How policy performance updates the sampling probabilities}
+
+Every 25 updates of proximal policy optimization (PPO), we freeze the locomotion policy and evaluate 32 simulated environments per curriculum cell for up to $H=1000$ control steps (20\,s). A \emph{probe} is one such evaluation with the policy weights held fixed. An upper-only probe fixes $\rho$ and uses native lower commands. A joint probe fixes the lower class and $\rho$ while allowing different command values within the class. For a live step let $e_x,e_y,e_\omega,e_h$ be the errors in body-frame velocity, yaw rate and height, in m/s, rad/s and m as applicable. The unitless score for cell $i$ at evaluation $k$ is
+\begin{equation}
+ S_{i,k}=\frac{1}{32H}\sum_{n=1}^{32}\sum_{t=1}^{T_n}
+ \frac{\exp(-e_{x,nt}^2/0.25)+\exp(-e_{y,nt}^2/0.25)+
+ \exp(-e_{\omega,nt}^2/0.25)+\exp(-4|e_{h,nt}|)}{4}.
+ \label{eq:hc-score}
+\end{equation}
+$T_n$ is the length of the first observed episode, capped at $H$. An early termination leaves the remaining steps with zero score. Height is measured from the lower foot to the base with the ankle-to-sole offset. The failure rate $f_{i,k}$ is the fraction of the 32 first episodes ending in a non-timeout termination. It changes in increments of $1/32$. \HCsrc{E1}
+
+Initialize $\mu_{i,0}=S_{i,0}$. For $k>0$, set $\mu_{i,k}=(S_{i,k}+\mu_{i,k-1})/2$ and $\Delta\mu_{i,k}=\mu_{i,k}-\mu_{i,k-1}$. LP uses priority $s_i=\Delta\mu_{i,k}$, ALP uses $s_i=|\Delta\mu_{i,k}|$ and F uses $s_i=f_{i,k}$. With prior cell mass $b_i$, the next sampling table is
+\begin{equation}
+ p_{i,k}=0.10\,b_i+0.90\,
+ \frac{b_i\exp(s_i/0.10)}{\sum_j b_j\exp(s_j/0.10)}.
+ \label{eq:hc-prob}
+\end{equation}
+For the five upper levels $b_i=0.2$, leaving at least 0.02 per level. The joint prior gives each walk cell 0.05 and each stand or squat cell $1/30$. Equal priorities recover the prior. Joint adaptation begins after update 25. In the upper-only implementation the first progress differences are zero and F already reads the initial failure rates. In this finite task space, ALP estimates changes within the same cell. F gives every rollout that terminates early one count for its command cell. All three share the same probe bank, prior and temperature within an experiment. \HCsrc{E1}
+
+\paragraph{Budgets and comparisons.}
+Each method trains one G1 policy with training seed 1 using $4096$ parallel environments, 50 control steps per PPO rollout and 2000 updates, or $409.6$ million training transitions. Evaluation rollouts do not enter the PPO batch. Joint feedback evaluates $25\times32=800$ environments at a node versus $5\times32=160$ for upper-only feedback. Equal PPO budgets therefore permit different evaluation costs. For all nine methods we separately evaluate the same native lower-command bank with $\rho=1$ in 32 environments at updates $0,25,\ldots,2000$. This yields 81 common measurements. The \emph{mean score over training} is the trapezoidal integral of this score divided by 2000. A separate endpoint test uses seed 42, 1000 environments and the final checkpoint. It averages physical errors within the observed first episode and then across environments. We also retain the physical velocity, yaw and height errors, the policy's action symmetry loss, and time to the first termination. Each comparison then uses the same reference commands, weights and metric definitions across policies. \HCsrc{E1--E3}
+
+\HCpage
+\subsection{Learning curves and final tracking performance}
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{\HCfigdir learning_curves.pdf}
+ \caption{Training return, common-test tracking score and common-test height error against completed PPO updates. Each row compares policies sharing a lower-command design. Return is measured on each policy's own training commands and smoothed over 25 updates. The other curves show unsmoothed measurements on the same 32-environment command bank. \HCsrc{E2, E3}}
+ \label{fig:hc-curves}
+\end{figure}
+
+Figure~\ref{fig:hc-curves} shows why the return on sampled training commands and the tracking score on a fixed test can give different comparisons. Selecting five upper levels uniformly already raises the mean common-test score from 0.6993 (HOMIE) to 0.7189. Upper LP and ALP reach 0.7448 and 0.7313, respectively. Their endpoint height errors fall to 1.53 and 1.75\,cm from the uniform control's 3.08\,cm. Upper F reaches 0.7308 over training but has 4.12\,cm endpoint height error. The sign of the comparison depends on whether the outcome is the time-integrated score or final height tracking. \HCsrc{E2, E3}
+
+For the joint methods, the fixed mixture has the highest mean common-test score in this run (0.7282 versus 0.7103--0.7142). From updates 0 to 500, the time-averaged early-termination rates were 38.2\% for Joint fixed, 47.0\% for LP, 41.9\% for ALP and 45.7\% for F. From 500 to 1000, the corresponding mean height errors were 7.23, 8.38, 8.72 and 8.70\,cm. At updates 1900 through 2000, Joint F's height error fell from 3.48 to 2.29\,cm on the common bank. The separate 1000-environment endpoint test also gives Joint F a smaller height error than Joint fixed (2.48 versus 3.34\,cm). For a second test distribution, we weight all 25 class-conditioned probe scores by the initial joint prior. Joint fixed, LP, ALP and F average 0.7282, 0.7164, 0.7161 and 0.7155 over training. At the final node F scores 0.8555 and Joint fixed 0.8394 under that same weighting. Both test distributions thus distinguish the cost incurred earlier in training from tracking at the end. \HCsrc{E2, E3, E5}
+
+\HCpage
+\begin{table}[htbp]
+\centering\small
+\caption{Nine G1 policies at equal PPO training budgets. Return is the mean of the last 25 update-level means, each calculated from the latest 100 completed training episodes. $\bar S$ is the mean common-test score over training. The six rightmost columns come from the independent final evaluation of 1000 first episodes per policy. \HCsrc{E2}}
+\label{tab:hc-endpoint}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Tracking error $\downarrow$} & \multicolumn{3}{c}{Other endpoint measures}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Policy & Return & $\bar S\!\uparrow$ & Planar & Yaw & Height & Sym.$\downarrow$ & Alive$\uparrow$ & Ended\\
+& & & m/s & rad/s & cm & & s & /1000\\
+\midrule
+HOMIE         & 87.01 & .6993 & .1699 & .3486 & 3.17 & .00654 & 19.985 & 1\\
+Upper uniform & 87.87 & .7189 & .1850 & .3542 & 3.08 & .00807 & 19.989 & 2\\
+Upper LP      & 95.41 & .7448 & .1677 & .3486 & 1.53 & .00684 & 19.929 & 6\\
+Upper ALP     & 95.02 & .7313 & .1744 & .3416 & 1.75 & .00550 & 19.972 & 2\\
+Upper F       & 87.12 & .7308 & .1756 & .3492 & 4.12 & .00722 & 19.983 & 3\\
+\midrule
+Joint fixed   & 82.82 & .7282 & .1907 & .3671 & 3.34 & .00644 & 20.000 & 0\\
+Joint LP      & 80.49 & .7113 & .1848 & .3700 & 4.45 & .00889 & 19.983 & 1\\
+Joint ALP     & 81.86 & .7142 & .1846 & .3616 & 2.95 & .00607 & 19.997 & 1\\
+Joint F       & 80.91 & .7103 & .1823 & .3627 & 2.48 & .00615 & 19.969 & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab:hc-endpoint}, planar error is the Euclidean norm of the two body-frame velocity errors. Yaw and height use absolute errors. Symmetry loss sums the squared differences over 12 leg actions between the actor on a mirrored observation and the mirrored original action. Alive is elapsed time up to first termination or 20\,s. Ended counts first episodes flagged as terminated within that window. The 0--6 terminations per policy give little resolution for ranking rare failures. For example, Joint F reduces planar and height errors relative to Joint fixed, while three of its 1000 episodes terminate within the test window. Upper F and Joint F also exhibit opposite height-error comparisons against their respective fixed controls. Moving from five to 25 cells changes both the feedback resolution and the lower-command prior, so a direct upper-to-joint comparison combines both changes. \HCsrc{E1, E2}
+
+\subsection{Why cross lower-body commands with upper-body sampling levels?}
+\label{sec:hc-paired}
+
+The first experiment varied the distribution of upper-body targets while the legs followed native HOMIE commands. We used its frozen policies to ask two questions. Does an abrupt change in the upper-body command predict an imminent failure? And if we broaden the upper-target distribution, does tracking deteriorate by the same amount for every lower-body command? Figure~\ref{fig:hc-motion} addresses the first question. The paired comparisons in Fig.~\ref{fig:hc-paired} motivate the joint curriculum in the second experiment.
+
+\paragraph{What can we infer from one target switch?}
+Write $q_{k-1},q_k,q_{k+1}$ for three successive commanded endpoints of the 15 upper joints. For segment duration $T=1.02$\,s, the planned displacement $A_k$ and the change in commanded angular velocity $J_k$ are
+\[
+ A_k=\operatorname{RMS}(q_{k+1}-q_k),\qquad
+ J_k=\operatorname{RMS}\!\left(\frac{q_{k+1}-q_k}{T}
+                        -\frac{q_k-q_{k-1}}{T}\right).
+\]
+Each RMS is taken across joints. For a single joint arriving at $+20^\circ$/s, continuing at $+20^\circ$/s or reversing to $-20^\circ$/s produces the same displacement magnitude over the next segment. Its contribution to the change in command velocity is respectively 0 or $40^\circ$/s. Both quantities can be computed before issuing the new target.
+
+\HCpage
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{\HCfigdir motion_boundaries.pdf}
+ \caption{One second after an upper-target switch under native HOMIE at $\rho=1$. Rows compare two frozen checkpoints. The left column gives non-timeout termination rates and the right gives planar velocity errors averaged over observed steps within each event, then over events. Each cell reports its eligible event count. Gray cells contain no observations. \HCsrc{E6}}
+ \label{fig:hc-motion}
+\end{figure}
+
+Read Fig.~\ref{fig:hc-motion} first across $J_k$ at the same training stage and displacement range. At update 100, among switches with $A_k\geq30^\circ$, 12 of 25 ended early for $30\leq J_k<60^\circ$/s (48.0\%), compared with 149 of 252 for $J_k\geq60^\circ$/s (59.1\%). Only three of the 16 cells contained events. Now compare the same high-$A_k$, high-$J_k$ cell across checkpoints: at update 2000, none of its 386 events ended early. The command geometry was in the same bin, but the policy responding to it had changed. \HCsrc{E6}
+
+To examine $J_k$ with more comparable events, we pooled the four first-suite policies at early checkpoints (updates 0--100) and compared the highest and lowest $J_k$ quartiles within strata of policy, checkpoint, $\rho$, lower command and displacement range. The difference in one-second failure rate was $+2.03$ percentage points (95\% interval $[-0.72,4.81]$). Under the same stratification, failure rates were 73.1\% versus 42.6\% in the highest and lowest quartiles of \emph{pre-switch leg torque utilization}: the largest across leg joints of mean absolute torque during the preceding 100\,ms divided by the joint's torque limit. These data give little basis for ordering training tasks by $J_k$ alone. They also suggest why the lower-body context matters: the legs can already be carrying different loads before an upper target changes. \HCsrc{E6}
+
+\HCpage
+\paragraph{What changes when the upper-target distribution broadens?}
+For each of the four first-suite policies at updates $500,600,\ldots,2000$, we paired a switch under $\rho=1$ with one under $\rho=0$ at the same checkpoint, segment and command-replica ID. We kept pairs with eligible observations in both runs and identical commanded $v_x^*$, $v_y^*$, yaw rate and height. The two runs can realize different upper motions and reach different robot states. For each pair we subtracted the tracking error at $\rho=0$ from the error at $\rho=1$, then averaged these differences within each lower-command class. Positive values indicate an increase in tracking error. \HCsrc{E6}
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{\HCfigdir paired_response.pdf}
+ \caption{Change in tracking error from $\rho=0$ to $\rho=1$ under matched lower commands. Deep squats command a drop of at least 35\,cm from standing height. Fast walks command a planar speed of at least 0.8\,m/s. The squat panel measures absolute height error over the observed segment (up to 51 control steps). The walking panel measures planar velocity error over the observed portion of the first 50 steps (1\,s). Circles give class means. Diamonds give the between-class difference in those increases. Intervals are 95\% bootstrap intervals obtained by resampling whole command replicas jointly across policies and classes. \HCsrc{E6}}
+ \label{fig:hc-paired}
+\end{figure}
+
+Height error rose by $1.90$\,cm for deep squats and $0.83$\,cm for shallow squats. Using the unrounded estimates, the additional increase for deep squats was $1.06$\,cm (95\% interval $[0.31,2.03]$). Thus the same change in the upper sampler had a larger height-tracking cost under deeper squat commands in this probe. For fast and slow walks, planar velocity error rose by $0.070$ and $0.031$\,m/s, respectively. Their difference was $0.039$\,m/s ($[-0.011,0.092]$). Both walking classes showed an increase, while the data remained compatible with equal increases for fast and slow walking. \HCsrc{E6}
+
+A teacher that observes one score per $\rho$ pools deep and shallow squats even though their height errors responded differently to the same change in upper sampling level. In the second experiment we therefore crossed the five upper levels with stand, shallow squat, deep squat, slow walk and fast walk. The teacher could then measure and reweight each of the 25 combinations separately. The class-specific probes also let us test whether the fast--slow difference persisted under sustained walking commands. Joint fixed provided the control for whether adapting the probabilities improved tracking at the same training budget.
+
+\HCpage
+\subsection{Which commands receive additional practice?}
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{\HCfigdir sampling.pdf}
+ \caption{Probability assigned to each lower-command class and upper level for the next 25 PPO updates. All panels use the same logarithmic probability scale and the 80 blocks actually used in training. The five rows of each class correspond to the five values of $\rho$. \HCsrc{E4}}
+ \label{fig:hc-sampling}
+\end{figure}
+
+With five upper levels, the largest implemented probabilities for LP, ALP and F were 31.18\% at $\rho=.75$ (update 150), 30.50\% at $\rho=0$ (175), and 56.68\% at $\rho=1$ (150), against a 20\% uniform probability. The native global schedule first reached 1 in the sampled log at update 1250. With 25 cells, LP's largest probability was 6.80\% for slow walking at $\rho=1$ (update 200). ALP reached 8.01\% for standing at $\rho=0$ (125). Both peaks followed improvements in smoothed score ($+0.104$ and $+0.200$). ALP also increased the probability of fast walking at $\rho=.75$ from its 5\% prior to 5.66\% at update 1800, when its smoothed score had fallen by 0.0174. \HCsrc{E4}
+
+Joint F assigned 27.62\% to fast walking at $\rho=1$ after update 250, when 17 of 32 probes in this cell ended early. Its marginal probabilities for fast walking and $\rho=1$ were 42.72\% and 43.93\%. Drawing them independently with these same marginals would assign 18.77\% to the pair. The observed excess of 8.85 percentage points identifies a preference for the \emph{combination}. In the blocks ending at updates 250 and 275, the actual number of new upper targets drawn in that cell rose from 3,538 to 26,645. At updates 275 and 300, the failure count fell to 14 and then 4 of 32. Joint fixed also saw declining counts (4, 3 and 1 of 32 at updates 250, 275 and 300), so the timing alone cannot identify the benefit of the extra practice. To measure persistent reallocation, we take half the sum of absolute cell-probability differences from the prior. Over the second half of training its mean was 0.72 percentage points for LP, 1.00 for ALP and 3.89 for F. Early resets also changed realized practice. Over the first 250 updates, 24.04\%, 24.28\% and 22.15\% of the respective training transitions were spent waiting for a new upper target after reset. Those transitions still contributed to PPO. \HCsrc{E4}
+
+\HCpage
+\subsection{Which combinations are difficult for the trained policy?}
+
+\begin{figure}[htbp]
+ \centering\includegraphics[width=\linewidth]{\HCfigdir task_response.pdf}
+ \caption{Mean physical tracking errors when the lower class is held fixed for up to 20\,s. Each plotted mean gives equal weight to the 21 frozen-policy evaluations at updates 1500--2000. Each class and $\rho$ has 32 command replicas at a node. The two walking panels share speed-error units and the two squat panels share height-error units. \HCsrc{E5}}
+ \label{fig:hc-response}
+\end{figure}
+
+\paragraph{Absolute task error and sensitivity to upper targets.}
+In the deep-squat probes, Joint LP had a mean absolute height error of 26.02\,cm versus 21.63\,cm for Joint fixed. Its error exceeded the control at every one of the 21 late checkpoints, yet none of its $21\times5\times32$ deep-squat probes ended in a non-timeout termination. Joint F averaged 20.31\,cm and improved over Joint fixed at 11 of 21 nodes. Holding the lower class fixed for a full probe exposes an error that the mixed-command endpoint test averages over. An absolute error does not identify the direction of the height bias. \HCsrc{E2, E5}
+
+Define sensitivity as the within-policy difference in error between $\rho=1$ and $\rho=0$, at a fixed lower class. Across the five second-suite policies, fast-walk planar error increased by 0.0416--0.0483\,m/s and slow-walk error by 0.0198--0.0262\,m/s. The fast increment exceeded the slow increment at 20 or 21 of the 21 checkpoints for each policy. For squats the deep-minus-shallow difference of the height-error increments ranged from $-0.18$ to $+0.30$\,cm. Deep squats imposed a large absolute tracking error without a consistently larger increment from changing $\rho$. \HCsrc{E5}
+
+The paired contrasts in Fig.~\ref{fig:hc-paired} and the 20-s contrasts in Fig.~\ref{fig:hc-response} answer different questions. The first measures tracking over the segment after a single target switch. The second repeatedly redraws upper targets within one lower-command class for an episode. The observation window and evaluated policies both change between experiments. \HCsrc{E5, E6}
+
+\HCpage
+\subsection{What should the curriculum measure?}
+\paragraph{Predicting one-second failures.}
+In early-event regressions adjusted for task, movement and pre-transition load, an additional $10^\circ$ of shoulder/elbow RMS displacement and a 25-percentage-point increase in the fraction of joints reversing direction were associated with increases of 2.99 and 2.20 percentage points in failure probability, respectively. In four-fold prediction with entire command replicas held out, adding both upper-body features to the baseline model changed the Brier score (mean squared error of predicted failure probability) from 0.14422 to 0.14382. Adding pre-transition leg utilization alone reduced it to 0.11564. The lower-joint load before the boundary therefore contains information about subsequent failure beyond the upper-target descriptors in this test. These estimates describe the four first-suite policies and command replicas used to develop the predictors. \HCsrc{E6}
+
+\paragraph{Implication for curriculum design.}
+Once every deep-squat replica reaches the time limit, the F priority for that cell is zero whatever height error remains. Equation~\eqref{eq:hc-prob} still assigns it sampling probability. The Joint LP probes provide an example with 26.02\,cm error. \HCsrc{E5} Conversely, the spike in fast-walk sampling shows that F responds to joint failures, but the logs cannot identify how much of the later improvement that spike caused. Policy parameters change after each PPO update, multiple cell probabilities change together, and each method has one training seed. A follow-up experiment could train a joint sampler and a sampler constrained to $p_{\ell\cdot}p_{\cdot r}$ with matched marginals, repeat both over independent seeds, and compare cell-specific tracking and termination on new command replicas. Replaying the same sequence of marginal probabilities for both arms would keep their lower- and upper-command schedules matched across updates. This would test the contribution of the upper--lower pairing beyond the total practice allocated to each marginal.
+
+\HCendincludedfile
+\bibliographystyle{unsrt}
+\bibliography{\HCbibfile}
+\end{document}

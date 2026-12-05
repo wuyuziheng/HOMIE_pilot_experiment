@@ -1,0 +1,159 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,CJKutf8,amsmath,booktabs,tabularx,array}
+\usepackage[margin=23mm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,urlcolor=MidnightBlue,linkcolor=MidnightBlue]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\zh}[1]{\begin{CJK*}{UTF8}{gbsn}#1\end{CJK*}}
+\newcommand{\entry}[1]{\par\smallskip\textbf{#1}\quad}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Experimental provenance}\\[3pt]
+{\large Curriculum sampling for Unitree G1 locomotion}\\[3pt]
+{\small Companion to the project report section and \file{result_values.csv}}
+\end{center}
+
+Open \file{result_values.csv} beside this document and filter \file{result_id} by the six prefixes below. The ledger records suite, method, value, unit, source path relative to the report, source fields, selection and statistic. For example, \file{E2.homie.height_error} gives the mean of 1,000 first-episode errors for native HOMIE. Its \(0.0316997\) m becomes \(3.17\) cm in the report. Percentages multiply a fraction by 100. Differences between failure percentages are expressed in percentage points (pp).
+
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+ID & Quantity traced & Primary observation\\
+\midrule
+E1 & PPO budget, seeds, checkpoint identity, command bank & Method configuration and evaluation protocol\\
+E2 & Nine final policies, training return and full-trajectory score & One initial episode per environment, or one value per update or test node\\
+E3 & Training curves, common-target curves and phase means & On-policy training log or common-bank test\\
+E4 & Teacher probabilities, realized draws and occupancy & One cell per probe node and training interval\\
+E5 & Alternative test mixture, command-specific errors and failures & Lower command by upper \(\rho\), evaluated at common checkpoints\\
+E6 & Outcomes after an upper-body target switch & One target boundary in one environment, plus joint trajectories and torque measurements\\
+\bottomrule
+\end{tabularx}
+
+\entry{Directory aliases.} The following paths are relative to the course directory \file{RL/}.\par
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Alias & Project-relative directory or substitution\\
+\midrule
+\(H\) & \file{RL_FinalProject/Codes/homie/}\\
+\(A\) & \zh{学习辅助}/\zh{HOMIE课程采样测试}/\\
+\(D\) & \(A\)/\zh{联合课程结果}\file{_JumR1BGt}/\zh{输入}/, containing \file{v1/} and \file{v2/}\\
+\(M\) & \(A\)/\zh{课程难度分析}\file{_7YTlRK}/, the event-level analysis\\
+\(R\) & \(A\)/\zh{项目报告}\file{_}\zh{课程学习}/, containing this appendix\\
+\(S_m\) & \(D\)/\emph{version}/\emph{method}/, e.g.\ \(D\)/\file{v2/joint_f/}\\
+\bottomrule
+\end{tabularx}
+
+\entry{Archive identities.} The v1 suite \file{acl_v1_full_s1.7YTlRK} comes from \file{homie-runs.tar.gz}. Its original extraction record gives SHA-256\\
+{\small\ttfamily abb99ae4a55e82c538556e1cbe22043e414620b458c719f40a92cb23bc3f1e4b}.\\
+The v2 suite \file{acl_v2_full_s1.mzffPV} resides in \(H\)/\file{runs/homie-download-v2-JumR1BGt/}. The SHA-256 sidecar for \file{homie-acl-v2-full.tar.gz} records\\
+{\small\ttfamily 298914861a101947ca7fdb19638718b13f7e7b7ab61ce8260ca57655d9e7db41}.\\
+The current course directory contains the extracted v1 tables and event features. Rebuilding the joint-level features from raw measurements requires the v1 archive, recorded by its extractor at \(H\)/\file{homie-download-p1iJBJc7/homie-runs.tar.gz}. The retained extracts suffice to reproduce the published figures and the result ledger.
+
+\newpage
+\section*{E1 \enspace Run identity and evaluation protocols}
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+Suite & Method directories & Treatment\\
+\midrule
+v1 & \file{homie}, \file{lp}, \file{alp}, \file{f} &
+Native HOMIE and three feedback rules on upper \(\rho\) alone\\
+v2 & \file{uniform5}, \file{joint_fixed}, \file{joint_lp}, \file{joint_alp}, \file{joint_f} &
+Uniform upper sampling with native lower commands, fixed joint mixture and three adaptive joint mixtures\\
+\bottomrule
+\end{tabularx}
+
+\entry{Training.} In \(S_m\)/\file{config.json}, read \file{seed}, \file{iterations}, \file{env.env.num_envs}, \file{train.runner.num_steps_per_env}, \file{reps} and \file{horizon_s}. Every policy uses training seed 1. Each update collects \(4096\times50=204{,}800\) environment control steps, giving \(409{,}600{,}000\) training steps over 2,000 updates. Check these counts against \file{train_interactions} in \(S_m\)/\file{target_curve.csv}. Evaluation steps are counted separately. At suite level \file{exit-code.txt} contains zero and \file{console.log} contains \file{ACL_SUITE_PASS}. The checkpoint \file{model_1999.pt} corresponds to 2,000 completed updates.
+
+\entry{Probe streams.} The common target test has the same lower \file{command_sha256} for every method and all 81 nodes in \file{target_curve.csv}. Its command-bank SHA-256 is\\
+{\small\ttfamily b4846793d83f4ff9621a85c926c1ebb8b52e70220d041a6ec33cc3e666656f5b}.\\
+The common target fixes upper \(\rho=1\) and uses 32 replicas with native lower-command sequences. The feedback probes in \file{curriculum.csv} use 32 replicas per cell, yielding 160 v1 or 800 v2 environments per node. Their evaluation seeds are training seed plus 10,000 (feedback) and 20,000 (common target). Each frozen policy is evaluated for up to 20 s. A lower-command fingerprint identifies the command bank. Different policies can visit different states. See the functions \file{assess}, \file{evaluate} and \file{measure} in \file{experiment.py} under \(A\)/\file{acl_v1/} and \(A\)/\file{acl_v2/}.
+
+\section*{E2 \enspace Nine terminal policies}
+For each \(S_m\), read \file{old_protocol/protocol.json} for the checkpoint SHA-256, evaluation seed 42, 1,000 environments, 1,000 control steps, upper \(\rho=1\), metric definitions and initialization. In \file{old_protocol/per_environment.csv}, each \file{env_id} contributes its first episode up to termination or 20 s, including the terminal transition. The mean weights the environments equally. Reconcile these figures to the suite's \file{final_comparison.csv}. The evaluator is \file{evaluate_g1_reference.py} in each version directory.
+
+\begin{tabularx}{\linewidth}{@{}P{.37\linewidth}Y@{}}
+\toprule
+Per-environment field & Within-episode quantity and unit\\
+\midrule
+\file{linear_velocity_error} & Mean Euclidean distance between commanded and actual body-frame \((v_x,v_y)\), m/s\\
+\file{yaw_rate_error}, \file{height_error} & Mean absolute errors in yaw rate (rad/s) and in base height relative to the lower foot plus ankle-to-sole offset (m)\\
+\file{actor_symmetry_loss} & Squared differences between the policy action on reflected observations and its reflected action, summed over 12 action coordinates and averaged over time\\
+\file{living_time}, \file{terminated_within_window} & Initial-episode duration (s) and indicator of a terminal signal within the window. Sum the indicator over 1,000 environments\\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\section*{E3 \enspace Training trajectories and common target tests}
+\entry{Training return.} Split \(D\)/\emph{version}/\file{console.log} at \file{ACL_START method=...}. Within each method pair \file{Learning iteration} indices \(0,\ldots,1999\) with \file{Mean reward}. The runner averages accumulated return over its buffer of up to 100 recently completed training episodes. For \file{learning_curves.pdf} average the last 25 printed values at each completed update \(t\), using all available values before update 25. For E2's \file{last25_return}, take the mean at printed indices \(1975,\ldots,1999\). The return incorporates the active weighted reward terms under each method's training distribution.
+
+\entry{Common target.} Read \file{score}, \file{failure_rate}, \file{survival_s}, \file{planar_error_m_s}, \file{yaw_error_rad_s} and \file{height_error_m} from \(S_m\)/\file{target_curve.csv}, with update in \file{iteration}. At each alive step, average the four bounded G1 tracking rewards for forward velocity, lateral velocity, yaw rate and height. Divide the sum of these step scores by the full horizon of 1,000 steps. This assigns zero to the rest of an episode's horizon after termination. For physical errors, divide each trajectory's sums by its observed step count, then average replicas. Failure is a non-timeout termination of the initial episode. A displayed failure rate of \(1/32=3.125\%\) represents one replica.
+
+\entry{Time averages.} For \(y_t\) measured every 25 updates, the interval mean on \([a,b]\) is
+\[
+ \frac{25}{b-a}\sum_{t=a,\,a+25,\ldots,b-25}\frac{y_t+y_{t+25}}{2}.
+\]
+E3 uses four 500-update windows per method and records individual values at updates 1900, 1925, 1950, 1975 and 2000. E2's \file{target_auc} applies the same formula to \([0,2000]\). The height panel converts m to cm. The alternative 25-cell test uses a different evaluation distribution, defined in E5. Compare policies within the same test.
+
+\section*{E4 \enspace Teacher probabilities and observed allocation}
+In \(S_m\)/\file{curriculum.csv}, row keys are \file{iteration,rho} in v1 and \file{iteration,lower,rho} in v2. For native HOMIE read \file{homie_global_rho}. A first threshold crossing identifies the first logged probe satisfying it. For upper teachers \file{next_probability} applies to the next 25 updates. For joint teachers it gives \(p_{\ell r}\). The columns \file{next_lower_probability} and \file{next_rho_given_lower} give \(p_\ell\) and \(p_{r|\ell}\). Verify \(p_{\ell r}=p_\ell p_{r|\ell}\) and \(\sum_{\ell r}p_{\ell r}=1\). The heatmaps in \file{sampling.pdf} show \(100p_{\ell r}\) for 80 intervals beginning at \(0,25,\ldots,1975\). Update 2000 has no subsequent interval.
+
+At the most probable cell, the departure from independent selection is \(p_{\ell r}-(\sum_jp_{\ell j})(\sum_ip_{ir})\) at that same node. To measure the change from initial prior \(b\), compute \(\tfrac12\sum_{\ell r}|p_{\ell r}-b_{\ell r}|\) per interval, then average over the specified phase. For \file{uniform5} the native lower-command marginal determines \(b\). For the other v2 methods read the prespecified joint prior in \file{config.json}. Multiply a probability difference by 100 to express it in pp.
+
+\entry{Draws and occupancy.} Pair the decision at \(t\) with counts logged at \(t+25\). \file{draws_since_probe} counts upper draws. \file{lower_draws_since_probe} is repeated across a lower class's five rows. Count it once per class. \file{env_steps_since_probe} counts actual control steps in the labeled cell. After reset, the lower command is known while the upper label awaits global resampling. Those steps enter \file{lower_reset_wait_steps}, again repeated across the five rows. In joint runs the 25 labeled counts plus one waiting count per lower class sum to \(25\times4096\times50\) per interval. For occupancy as a fraction of all steps, include waiting steps in the denominator. For occupancy conditional on an assigned upper label, divide by the sum of labeled counts.
+
+\newpage
+\section*{E5 \enspace Command combinations and the alternative test}
+\entry{What one cell measures.} In v2, \file{curriculum.csv} contains 25 rows at each of 81 nodes, one per lower command (\file{stand,shallow,deep,slow,fast}) and upper level \(\rho\in\{0,.25,.5,.75,1\}\). A row averages 32 initial episodes. Within each cell the lower sampler draws new numerical commands in the same class at its usual resampling times. It reuses the lower commands across upper levels for matching replica IDs. The upper sampler also uses common base random draws across cells in these probes. See \(A\)/\file{acl_v2/joint_commands.py}, function \file{probe_commands}, and \file{acl_v2/experiment.py}, function \file{evaluate}.
+
+\entry{Alternative test.} For a cell mean \(y_{\ell r,t}\), compute \(\sum_{\ell,r}(b_\ell/5)y_{\ell r,t}\), with \(b=(1/6,1/6,1/6,1/4,1/4)\) in the lower-class order above, for \emph{every} v2 policy, including \file{uniform5}. These evaluation weights stay fixed as the teachers change. Ledger keys \file{mixture_*_auc} apply the E3 trapezoid rule to these 81 values. Keys ending in \file{_final} select update 2000.
+
+\entry{Late response.} For \file{task_response.pdf}, take the arithmetic mean of each \((\ell,r)\) over the 21 checkpoints \(1500,1525,\ldots,2000\). For deep-squat mean height error, average \file{height_error_m} over five upper levels and the stated nodes. Count non-timeout terminations by summing \(32\) times \file{failure_rate} over those rows. The denominator is 3,360 rollouts for the late window or 160 at a single checkpoint. To count checkpoints above or below joint fixed, compare the two five-level means at the same update.
+
+\entry{Interaction contrasts.} At each late checkpoint compute \(y_{\ell,1,t}-y_{\ell,0,t}\), the difference in mean tracking error between the largest and smallest upper parameters. Compare the deep and shallow height-error contrasts (m), or the fast and slow planar-error contrasts (m/s). Average their difference over the 21 nodes, or count the nodes at which the deep or fast class has the larger contrast. The nodes reuse command banks and successive policies from the same training run. Their count measures consistency along that run.
+
+\section*{E6 \enspace Motion-event measurements}
+\entry{Origin and unit of observation.} The v1 archive contains \file{METHOD/motion_NNNNN/} for 26 frozen-policy checkpoints per method. An event is one upper target switch in one environment. \file{events.csv.gz} contains commands, flags and outcomes, \file{upper_joints.csv.gz} records the 15 upper joint measurements, and \file{lower_torques.csv.gz} records 12 lower joint torque summaries. \(M\)/\file{extract_features.py} checks the expected event/joint ordering and writes \file{event_features.pkl.gz}. Unique keys are \file{method,it,segment,env}, with \file{rep} equal to \file{env} modulo 32. \(A\)/\file{acl_v1/motion.py} defines the raw measurements and \file{difficulty_bins_1s.csv}.
+
+\entry{Planned angle \(A\) and change of command slope \(J\).} For joint \(i\), let \(\Delta q_i=q^{\rm end}_i-q^{\rm start}_i\) and \(v_i^+=\Delta q_i/(1.02\,{\rm s})\). \(v_i^-\) is the preceding segment's commanded slope. \(A\) and \(J\) are the root mean squares over 15 joints of \(\Delta q_i\) and \(v_i^+-v_i^-\), in degrees and degrees/s. Their columns are \file{plan_deg} and \file{slope_deg_s}. At native HOMIE update 100 use \(\rho=1,\ A\ge30^\circ\), finite \(J\), and zero \file{pre_push}, \file{pre_cmd_change}, \file{window1s_push}, \file{window1s_cmd_change}, \file{window1s_censored}. Counting \file{window1s_failed} recovers \(12/25\) for \(30\le J<60\) and \(149/252\) for \(J\ge60\).
+
+\newpage
+\section*{E6 \enspace Conditional associations and paired contrasts}
+\entry{Boundary heatmaps.} In \file{motion_boundaries.pdf}, follow the native policy at updates 100 and 2000 with \(\rho=1\). \file{plot_motion.py} reproduces the five exclusions above from \file{difficulty_table(one_second=True)}. Using the original \(A\) edges \(5,15,30^\circ\) and \(J\) edges \(10,30,60^\circ/\mathrm{s}\), bin all eligible events (278 at update 100 and 416 at 2000). For each cell display its count and either the proportion of first-second failures or mean \file{window1s_planar_error_m_s} over events, each event already averaged over surviving steps. The 16 bins per checkpoint include empty cells.
+\entry{Adjusted early-event comparisons.} \(M\)/\file{analyze.py} excludes windows crossing a scheduled lower-command resampling or push from five control steps before the boundary through the 51-step segment. It excludes recorded pushes, command changes, censored one-second outcomes and missing slope history. Failures within the window remain eligible. In \file{adjusted_associations.csv}, select \file{phase=early}, \file{method=all}, \file{y=window1s_failed} (updates through 100). \file{sensitivity.py} fits a linear probability model within method, update, \(\rho\) and command-family strata, adjusting for command values, \(A,J\), contacts, pre-switch leg load and the other included features. Read \file{estimate,lo,hi} at the increment given by \file{increment}. A \(10^\circ\) rise in RMS shoulder/elbow planned angle (\file{proximal_deg}) corresponds to \(+2.99\) pp [1.45, 4.52]. A 0.25 increase in \file{rev_fraction} corresponds to \(+2.20\) pp [0.88, 3.53]. The fraction counts joints reversing sign among those with continuous history and both commanded slopes above \(0.01\) rad/s in magnitude. Intervals use command-replica clustered standard errors and a Student \(t\) critical value.
+
+\entry{Pre-switch leg load and \(J\).} In \file{within_condition.csv}, select \file{cohort=boundary}, \file{phase=0-100}, \file{outcome=window1s_failed}. \file{leg_pre_util_pct} takes the maximum across 12 joints of mean absolute commanded torque in the preceding 100 ms divided by that joint's URDF effort limit, times 100. \file{analyze.py} compares low and high within-stratum quartiles, aligning method, update, \(\rho\), command class, depth/speed bins and \(A\) bin. Rows with \file{feature=leg_pre_util_pct} give \(+30.49\) pp [27.46, 32.13] high minus low. The rows with \file{feature=slope_deg_s} give \(+2.03\) pp [\(-0.72\), 4.81]. Read \file{x_low,x_high} for feature means and \file{y_low,y_high} for risks. Both tails use the same fixed stratum weights. Intervals use 240 command-replica resamples. These results condition on measurable state at the time a target changes.
+
+\entry{Paired command-class responses in Fig.~3.} Use the four v1 policies at the 16 motion checkpoints from 500 to 2000 in steps of 100 updates. Apply \file{analyze.py:prepare} at each \(\rho\), then pair eligible events at \(\rho=0\) and \(1\) on \file{method,it,segment,rep}. Check equality of \file{vx_cmd,vy_cmd,yaw_cmd,height_cmd}. Subtract each pair's error at \(\rho=0\) from its error at \(\rho=1\), then average the differences over pairs. The lower commands and frozen policy agree within a pair. The upper trajectories and visited robot states can differ.
+
+\file{sensitivity.py:paired_conditions} writes the four class estimates to \(M\)/\file{paired_rho.csv}. Select \file{phase=500-2000}. For \file{deep,other_crouch}, select \file{y=height_error_m} over up to 51 steps and multiply \file{diff,lo,hi} by 100 for cm. For \file{fast,other_walk}, select \file{y=window1s_planar_error_m_s} over up to 50 steps, in m/s. Both metrics average observed steps up to termination. The shallow and slow labels in the figure denote \file{other_crouch} and \file{other_walk}. The thresholds for deep and fast are 0.35 m commanded squat depth and 0.8 m/s commanded planar speed, respectively. The field \file{n} counts matched event pairs and \file{ids} counts contributing command replicas.
+
+\(M\)/\file{rho_interaction.csv} stores the differences between class increments in \file{difference_of_differences,lo,hi}. Deep minus shallow is \(+1.06\) cm [0.31, 2.03] (2,494 and 6,525 pairs). Fast minus slow is \(+0.0394\) m/s [\(-0.0115\), 0.0919] (3,453 and 10,366 pairs). For every interval, resample 32 command-replica IDs with replacement 1,200 times and take the 2.5th and 97.5th percentiles. Each between-class contrast subtracts the two resampled means using the same replica weights. These intervals describe command-replica variability conditional on the observed four policies.
+
+\entry{Early failure prediction.} The entries \file{E6.motion.risk_*} trace to \(M\)/\file{early_validation.csv}, produced by \file{sensitivity.py} on the 17,144 early events. A gradient-boosted classifier predicts the one-second failure indicator on held-out command replicas in four folds. The column \file{brier} averages the squared difference between predicted probability and observed indicator. \file{delta_brier} subtracts the reference model's average on the same events.
+
+\newpage
+\section*{Implementation and literature cross-references}
+\entry{Reproducing the ledger and figures.} From \(R\), run \file{python audit_results.py} to generate the numeric ledger. Run \file{python plot_figures.py} for the learning curves, sampling probabilities and late command-class responses. Their \file{source_file} paths are relative to \(D\). Run \file{python plot_motion.py} for \file{motion_boundaries.pdf}. Its point export identifies the retained event table relative to \(R\) and the original \file{archive_member}. Run \file{python plot_paired_response.py} for \file{figures/paired_response.pdf} and \file{figure_data/paired_response.csv} using the paired estimates and contrasts in \(M\). All five plot exports can be inspected alongside the TeX. Regeneration uses Python with NumPy, pandas and Matplotlib.
+\entry{OpenHomie G1.} Under \(H\)/\file{code/OpenHomie-main/HomieRL/legged_gym/legged_gym/envs/}, \file{base/legged_robot.py} implements \file{step}, \file{_resample_commands}, \file{_compute_torques}, \file{update_action_curriculum} and the four tracking reward terms. \file{g1/g1_29dof_config.py} specifies action counts, command ranges, timing and initial upper ratio. The released sampler uses \(20(1-0.99\rho)\) in the exponent. The paper uses \(20(1-\rho)\) in Eq.~(2). The numerical source-code endpoint is used throughout the project evaluations.
+
+\entry{Project teachers.} \(A\)/\file{acl_v1/curriculum.py} and \(A\)/\file{acl_v2/curriculum.py} implement \file{feedback}, including the score smoothing, temperature and exploration terms. In v2, \file{joint_commands.py} implements \file{commands_for}, \file{TrainingSampler} and the conditional upper draw. \file{experiment.py} runs PPO, schedules frozen evaluations, and logs course probabilities and health of the training run. The six evidence families in this companion refer to these ACP experiments.
+
+\entry{HOMIE.} Q. Ben et al., \emph{HOMIE: Humanoid Loco-Manipulation with Isomorphic Exoskeleton Cockpit} (2025), Sec.~III-B.2--3, PDF p.~5, Eqs.~(2)--(4), and Sec.~IV-A.1, PDF p.~7, Fig.~7. The upper sampler in Eq.~(3) draws a uniform fraction conditional on a random upper bound. The ablation compares this rule with two published alternatives. The local paper is \file{RL_FinalProject/RL_ProjectRef_HOMIE.pdf}. \href{https://homietele.github.io/static/HOMIE.pdf}{Authors' full text}.
+
+\entry{Signed LP.} Z. Li, C. Li and M. Hutter, \emph{Scaling Rough Terrain Locomotion with Automatic Curriculum Reinforcement Learning} (2026), Sec.~III-B, Eqs.~(5)--(7), and Appendix B, Eqs.~(9)--(10). The teacher computes task-conditioned mean episodic returns at consecutive evaluations, subtracts the earlier value and softmaxes these signed changes. Appendix B gives the discretized absolute-progress comparison. \href{https://arxiv.org/html/2601.17428v1}{Full text, version 1}.
+
+\entry{ALP-GMM.} R. Portelas et al., \emph{Teacher Algorithms for Curriculum Learning of Deep RL in Continuously Parameterized Environments}, PMLR 100 (2020), pp.~835--853, Sec.~4, Eq.~(2) and Algorithm 1 (PDF p.~4). ALP compares each task's return with that of its nearest historical parameter. A Gaussian mixture fitted on recent parameter--ALP pairs supplies the regions used for subsequent sampling. \href{https://proceedings.mlr.press/v100/portelas20a/portelas20a.pdf}{Proceedings text}.
+
+\entry{Failure sampling.} Q. Liao et al., \emph{BeyondMimic: From Motion Tracking to Versatile Humanoid Control via Guided Diffusion} (2025), supplement, \emph{Termination and Adaptive Sampling}, displayed bin-probability equation. Each one-second reference-motion bin receives an exponentially smoothed failure rate and a uniform offset. A three-bin convolution biases the reset distribution toward starting phases that lead into a failure. \href{https://arxiv.org/html/2508.08241v4}{Full text, version 4}.
+
+\vfill
+\small\emph{Prepared with AI assistance from the course-project source code, ACP exports and referenced papers. Numerical comparisons describe one training seed per policy.}
+\end{document}
